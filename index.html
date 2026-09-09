@@ -860,6 +860,13 @@ html,body{height:100%;overflow:hidden;font-family:var(--ui);background:var(--bg)
 .sc{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:9px;margin-bottom:7px}
 .sc-name{font-size:10px;font-weight:700;font-family:var(--mono);color:var(--text);margin-bottom:7px;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Collapsed series card: name plus a disclosure arrow, controls hidden */
+.sc-head{display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;margin:-2px 0}
+.sc-head .sc-name{margin-bottom:0;flex:1;min-width:0}
+.sc-head:hover .sc-name{color:var(--acc)}
+.sc-arw{font-size:9px;color:var(--muted);width:10px;flex:none;transition:transform .12s}
+.sc-swatch{width:14px;height:3px;border-radius:2px;flex:none}
+.sc-body{margin-top:8px}
 
 /* MODAL */
 .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:5000;align-items:center;justify-content:center}
@@ -948,38 +955,7 @@ var require=function(id){if(id==='chart.js'||id==='Chart')return Chart;if(id==='
 !function(t,e){"object"==typeof exports&&"undefined"!=typeof module?module.exports=e(require("chart.js/helpers"),require("chart.js")):"function"==typeof define&&define.amd?define(["chart.js/helpers","chart.js"],e):(t="undefined"!=typeof globalThis?globalThis:t||self).ChartDataLabels=e(t.Chart.helpers,t.Chart)}(this,(function(t,e){"use strict";var r=function(){if("undefined"!=typeof window){if(window.devicePixelRatio)return window.devicePixelRatio;var t=window.screen;if(t)return(t.deviceXDPI||1)/(t.logicalXDPI||1)}return 1}(),a=function(e){var r,a=[];for(e=[].concat(e);e.length;)"string"==typeof(r=e.pop())?a.unshift.apply(a,r.split("\n")):Array.isArray(r)?e.push.apply(e,r):t.isNullOrUndef(e)||a.unshift(""+r);return a},o=function(t,e,r){var a,o=[].concat(e),n=o.length,i=t.font,l=0;for(t.font=r.string,a=0;a<n;++a)l=Math.max(t.measureText(o[a]).width,l);return t.font=i,{height:n*r.lineHeight,width:l}},n=function(t,e,r){return Math.max(t,Math.min(e,r))},i=function(t,e){var r,a,o,n,i=t.slice(),l=[];for(r=0,o=e.length;r<o;++r)n=e[r],-1===(a=i.indexOf(n))?l.push([n,1]):i.splice(a,1);for(r=0,o=i.length;r<o;++r)l.push([i[r],-1]);return l};function l(t,e){var r=e.x,a=e.y;if(null===r)return{x:0,y:-1};if(null===a)return{x:1,y:0};var o=t.x-r,n=t.y-a,i=Math.sqrt(o*o+n*n);return{x:i?o/i:0,y:i?n/i:-1}}function s(t,e,r){var a=0;return t<r.left?a|=1:t>r.right&&(a|=2),e<r.top?a|=8:e>r.bottom&&(a|=4),a}function u(t,e){var r,a,o=e.anchor,n=t;return e.clamp&&(n=function(t,e){for(var r,a,o,n=t.x0,i=t.y0,l=t.x1,u=t.y1,d=s(n,i,e),c=s(l,u,e);d|c&&!(d&c);)8&(r=d||c)?(a=n+(l-n)*(e.top-i)/(u-i),o=e.top):4&r?(a=n+(l-n)*(e.bottom-i)/(u-i),o=e.bottom):2&r?(o=i+(u-i)*(e.right-n)/(l-n),a=e.right):1&r&&(o=i+(u-i)*(e.left-n)/(l-n),a=e.left),r===d?d=s(n=a,i=o,e):c=s(l=a,u=o,e);return{x0:n,x1:l,y0:i,y1:u}}(n,e.area)),"start"===o?(r=n.x0,a=n.y0):"end"===o?(r=n.x1,a=n.y1):(r=(n.x0+n.x1)/2,a=(n.y0+n.y1)/2),function(t,e,r,a,o){switch(o){case"center":r=a=0;break;case"bottom":r=0,a=1;break;case"right":r=1,a=0;break;case"left":r=-1,a=0;break;case"top":r=0,a=-1;break;case"start":r=-r,a=-a;break;case"end":break;default:o*=Math.PI/180,r=Math.cos(o),a=Math.sin(o)}return{x:t,y:e,vx:r,vy:a}}(r,a,t.vx,t.vy,e.align)}var d=function(t,e){var r=(t.startAngle+t.endAngle)/2,a=Math.cos(r),o=Math.sin(r),n=t.innerRadius,i=t.outerRadius;return u({x0:t.x+a*n,y0:t.y+o*n,x1:t.x+a*i,y1:t.y+o*i,vx:a,vy:o},e)},c=function(t,e){var r=l(t,e.origin),a=r.x*t.options.radius,o=r.y*t.options.radius;return u({x0:t.x-a,y0:t.y-o,x1:t.x+a,y1:t.y+o,vx:r.x,vy:r.y},e)},h=function(t,e){var r=l(t,e.origin),a=t.x,o=t.y,n=0,i=0;return t.horizontal?(a=Math.min(t.x,t.base),n=Math.abs(t.base-t.x)):(o=Math.min(t.y,t.base),i=Math.abs(t.base-t.y)),u({x0:a,y0:o+i,x1:a+n,y1:o,vx:r.x,vy:r.y},e)},f=function(t,e){var r=l(t,e.origin);return u({x0:t.x,y0:t.y,x1:t.x+(t.width||0),y1:t.y+(t.height||0),vx:r.x,vy:r.y},e)},x=function(t){return Math.round(t*r)/r};function y(t,e){var r=e.chart.getDatasetMeta(e.datasetIndex).vScale;if(!r)return null;if(void 0!==r.xCenter&&void 0!==r.yCenter)return{x:r.xCenter,y:r.yCenter};var a=r.getBasePixel();return t.horizontal?{x:a,y:null}:{x:null,y:a}}function v(t,e,r){var a=r.backgroundColor,o=r.borderColor,n=r.borderWidth;(a||o&&n)&&(t.beginPath(),function(t,e,r,a,o,n){var i=Math.PI/2;if(n){var l=Math.min(n,o/2,a/2),s=e+l,u=r+l,d=e+a-l,c=r+o-l;t.moveTo(e,u),s<d&&u<c?(t.arc(s,u,l,-Math.PI,-i),t.arc(d,u,l,-i,0),t.arc(d,c,l,0,i),t.arc(s,c,l,i,Math.PI)):s<d?(t.moveTo(s,r),t.arc(d,u,l,-i,i),t.arc(s,u,l,i,Math.PI+i)):u<c?(t.arc(s,u,l,-Math.PI,0),t.arc(s,c,l,0,Math.PI)):t.arc(s,u,l,-Math.PI,Math.PI),t.closePath(),t.moveTo(e,r)}else t.rect(e,r,a,o)}(t,x(e.x)+n/2,x(e.y)+n/2,x(e.w)-n,x(e.h)-n,r.borderRadius),t.closePath(),a&&(t.fillStyle=a,t.fill()),o&&n&&(t.strokeStyle=o,t.lineWidth=n,t.lineJoin="miter",t.stroke()))}function b(t,e,r){var a=t.shadowBlur,o=r.stroked,n=x(r.x),i=x(r.y),l=x(r.w);o&&t.strokeText(e,n,i,l),r.filled&&(a&&o&&(t.shadowBlur=0),t.fillText(e,n,i,l),a&&o&&(t.shadowBlur=a))}var _=function(t,e,r,a){var o=this;o._config=t,o._index=a,o._model=null,o._rects=null,o._ctx=e,o._el=r};t.merge(_.prototype,{_modelize:function(r,a,n,i){var l,s=this,u=s._index,x=t.toFont(t.resolve([n.font,{}],i,u)),v=t.resolve([n.color,e.defaults.color],i,u);return{align:t.resolve([n.align,"center"],i,u),anchor:t.resolve([n.anchor,"center"],i,u),area:i.chart.chartArea,backgroundColor:t.resolve([n.backgroundColor,null],i,u),borderColor:t.resolve([n.borderColor,null],i,u),borderRadius:t.resolve([n.borderRadius,0],i,u),borderWidth:t.resolve([n.borderWidth,0],i,u),clamp:t.resolve([n.clamp,!1],i,u),clip:t.resolve([n.clip,!1],i,u),color:v,display:r,font:x,lines:a,offset:t.resolve([n.offset,4],i,u),opacity:t.resolve([n.opacity,1],i,u),origin:y(s._el,i),padding:t.toPadding(t.resolve([n.padding,4],i,u)),positioner:(l=s._el,l instanceof e.ArcElement?d:l instanceof e.PointElement?c:l instanceof e.BarElement?h:f),rotation:t.resolve([n.rotation,0],i,u)*(Math.PI/180),size:o(s._ctx,a,x),textAlign:t.resolve([n.textAlign,"start"],i,u),textShadowBlur:t.resolve([n.textShadowBlur,0],i,u),textShadowColor:t.resolve([n.textShadowColor,v],i,u),textStrokeColor:t.resolve([n.textStrokeColor,v],i,u),textStrokeWidth:t.resolve([n.textStrokeWidth,0],i,u)}},update:function(e){var r,o,n,i=this,l=null,s=null,u=i._index,d=i._config,c=t.resolve([d.display,!0],e,u);c&&(r=e.dataset.data[u],o=t.valueOrDefault(t.callback(d.formatter,[r,e]),r),(n=t.isNullOrUndef(o)?[]:a(o)).length&&(s=function(t){var e=t.borderWidth||0,r=t.padding,a=t.size.height,o=t.size.width,n=-o/2,i=-a/2;return{frame:{x:n-r.left-e,y:i-r.top-e,w:o+r.width+2*e,h:a+r.height+2*e},text:{x:n,y:i,w:o,h:a}}}(l=i._modelize(c,n,d,e)))),i._model=l,i._rects=s},geometry:function(){return this._rects?this._rects.frame:{}},rotation:function(){return this._model?this._model.rotation:0},visible:function(){return this._model&&this._model.opacity},model:function(){return this._model},draw:function(t,e){var r,a=t.ctx,o=this._model,i=this._rects;this.visible()&&(a.save(),o.clip&&(r=o.area,a.beginPath(),a.rect(r.left,r.top,r.right-r.left,r.bottom-r.top),a.clip()),a.globalAlpha=n(0,o.opacity,1),a.translate(x(e.x),x(e.y)),a.rotate(o.rotation),v(a,i.frame,o),function(t,e,r,a){var o,n=a.textAlign,i=a.color,l=!!i,s=a.font,u=e.length,d=a.textStrokeColor,c=a.textStrokeWidth,h=d&&c;if(u&&(l||h))for(r=function(t,e,r){var a=r.lineHeight,o=t.w,n=t.x;return"center"===e?n+=o/2:"end"!==e&&"right"!==e||(n+=o),{h:a,w:o,x:n,y:t.y+a/2}}(r,n,s),t.font=s.string,t.textAlign=n,t.textBaseline="middle",t.shadowBlur=a.textShadowBlur,t.shadowColor=a.textShadowColor,l&&(t.fillStyle=i),h&&(t.lineJoin="round",t.lineWidth=c,t.strokeStyle=d),o=0,u=e.length;o<u;++o)b(t,e[o],{stroked:h,filled:l,w:r.w,x:r.x,y:r.y+r.h*o})}(a,o.lines,i.text,o),a.restore())}});var p=Number.MIN_SAFE_INTEGER||-9007199254740991,g=Number.MAX_SAFE_INTEGER||9007199254740991;function m(t,e,r){var a=Math.cos(r),o=Math.sin(r),n=e.x,i=e.y;return{x:n+a*(t.x-n)-o*(t.y-i),y:i+o*(t.x-n)+a*(t.y-i)}}function w(t,e){var r,a,o,n,i,l=g,s=p,u=e.origin;for(r=0;r<t.length;++r)o=(a=t[r]).x-u.x,n=a.y-u.y,i=e.vx*o+e.vy*n,l=Math.min(l,i),s=Math.max(s,i);return{min:l,max:s}}function M(t,e){var r=e.x-t.x,a=e.y-t.y,o=Math.sqrt(r*r+a*a);return{vx:(e.x-t.x)/o,vy:(e.y-t.y)/o,origin:t,ln:o}}var k=function(){this._rotation=0,this._rect={x:0,y:0,w:0,h:0}};function $(t,e,r){var a=e.positioner(t,e),o=a.vx,n=a.vy;if(!o&&!n)return{x:a.x,y:a.y};var i=r.w,l=r.h,s=e.rotation,u=Math.abs(i/2*Math.cos(s))+Math.abs(l/2*Math.sin(s)),d=Math.abs(i/2*Math.sin(s))+Math.abs(l/2*Math.cos(s)),c=1/Math.max(Math.abs(o),Math.abs(n));return u*=o*c,d*=n*c,u+=e.offset*o,d+=e.offset*n,{x:a.x+u,y:a.y+d}}t.merge(k.prototype,{center:function(){var t=this._rect;return{x:t.x+t.w/2,y:t.y+t.h/2}},update:function(t,e,r){this._rotation=r,this._rect={x:e.x+t.x,y:e.y+t.y,w:e.w,h:e.h}},contains:function(t){var e=this,r=e._rect;return!((t=m(t,e.center(),-e._rotation)).x<r.x-1||t.y<r.y-1||t.x>r.x+r.w+2||t.y>r.y+r.h+2)},intersects:function(t){var e,r,a,o=this._points(),n=t._points(),i=[M(o[0],o[1]),M(o[0],o[3])];for(this._rotation!==t._rotation&&i.push(M(n[0],n[1]),M(n[0],n[3])),e=0;e<i.length;++e)if(r=w(o,i[e]),a=w(n,i[e]),r.max<a.min||a.max<r.min)return!1;return!0},_points:function(){var t=this,e=t._rect,r=t._rotation,a=t.center();return[m({x:e.x,y:e.y},a,r),m({x:e.x+e.w,y:e.y},a,r),m({x:e.x+e.w,y:e.y+e.h},a,r),m({x:e.x,y:e.y+e.h},a,r)]}});var C={prepare:function(t){var e,r,a,o,n,i=[];for(e=0,a=t.length;e<a;++e)for(r=0,o=t[e].length;r<o;++r)n=t[e][r],i.push(n),n.$layout={_box:new k,_hidable:!1,_visible:!0,_set:e,_idx:n._index};return i.sort((function(t,e){var r=t.$layout,a=e.$layout;return r._idx===a._idx?a._set-r._set:a._idx-r._idx})),this.update(i),i},update:function(t){var e,r,a,o,n,i=!1;for(e=0,r=t.length;e<r;++e)o=(a=t[e]).model(),(n=a.$layout)._hidable=o&&"auto"===o.display,n._visible=a.visible(),i|=n._hidable;i&&function(t){var e,r,a,o,n,i,l;for(e=0,r=t.length;e<r;++e)(o=(a=t[e]).$layout)._visible&&(l=new Proxy(a._el,{get:(t,e)=>t.getProps([e],!0)[e]}),n=a.geometry(),i=$(l,a.model(),n),o._box.update(i,n,a.rotation()));(function(t,e){var r,a,o,n;for(r=t.length-1;r>=0;--r)for(o=t[r].$layout,a=r-1;a>=0&&o._visible;--a)(n=t[a].$layout)._visible&&o._box.intersects(n._box)&&e(o,n)})(t,(function(t,e){var r=t._hidable,a=e._hidable;r&&a||a?e._visible=!1:r&&(t._visible=!1)}))}(t)},lookup:function(t,e){var r,a;for(r=t.length-1;r>=0;--r)if((a=t[r].$layout)&&a._visible&&a._box.contains(e))return t[r];return null},draw:function(t,e){var r,a,o,n,i,l;for(r=0,a=e.length;r<a;++r)(n=(o=e[r]).$layout)._visible&&(i=o.geometry(),l=$(o._el,o.model(),i),n._box.update(l,i,o.rotation()),o.draw(t,l))}},P="$default";function S(e,r,a,o){if(r){var n,i=a.$context,l=a.$groups;r[l._set]&&(n=r[l._set][l._key])&&!0===t.callback(n,[i,o])&&(e.$datalabels._dirty=!0,a.update(i))}}function I(t,e){var r,a,o=t.$datalabels,n=o._listeners;if(n.enter||n.leave){if("mousemove"===e.type)a=C.lookup(o._labels,e);else if("mouseout"!==e.type)return;r=o._hovered,o._hovered=a,function(t,e,r,a,o){var n,i;(r||a)&&(r?a?r!==a&&(i=n=!0):i=!0:n=!0,i&&S(t,e.leave,r,o),n&&S(t,e.enter,a,o))}(t,n,r,a,e)}}return{id:"datalabels",defaults:{align:"center",anchor:"center",backgroundColor:null,borderColor:null,borderRadius:0,borderWidth:0,clamp:!1,clip:!1,color:void 0,display:!0,font:{family:void 0,lineHeight:1.2,size:void 0,style:void 0,weight:null},formatter:function(e){if(t.isNullOrUndef(e))return null;var r,a,o,n=e;if(t.isObject(e))if(t.isNullOrUndef(e.label))if(t.isNullOrUndef(e.r))for(n="",o=0,a=(r=Object.keys(e)).length;o<a;++o)n+=(0!==o?", ":"")+r[o]+": "+e[r[o]];else n=e.r;else n=e.label;return""+n},labels:void 0,listeners:{},offset:4,opacity:1,padding:{top:4,right:4,bottom:4,left:4},rotation:0,textAlign:"start",textStrokeColor:void 0,textStrokeWidth:0,textShadowBlur:0,textShadowColor:void 0},beforeInit:function(t){t.$datalabels={_actives:[]}},beforeUpdate:function(t){var e=t.$datalabels;e._listened=!1,e._listeners={},e._datasets=[],e._labels=[]},afterDatasetUpdate:function(e,r,a){var o,n,i,l,s,u,d,c,h=r.index,f=e.$datalabels,x=f._datasets[h]=[],y=e.isDatasetVisible(h),v=e.data.datasets[h],b=function(e,r){var a,o,n,i=e.datalabels,l=[];return!1===i?null:(!0===i&&(i={}),r=t.merge({},[r,i]),o=r.labels||{},n=Object.keys(o),delete r.labels,n.length?n.forEach((function(e){o[e]&&l.push(t.merge({},[r,o[e],{_key:e}]))})):l.push(r),a=l.reduce((function(e,r){return t.each(r.listeners||{},(function(t,a){e[a]=e[a]||{},e[a][r._key||P]=t})),delete r.listeners,e}),{}),{labels:l,listeners:a})}(v,a),p=r.meta.data||[],g=e.ctx;for(g.save(),o=0,i=p.length;o<i;++o)if((d=p[o]).$datalabels=[],y&&d&&e.getDataVisibility(o)&&!d.skip)for(n=0,l=b.labels.length;n<l;++n)u=(s=b.labels[n])._key,(c=new _(s,g,d,o)).$groups={_set:h,_key:u||P},c.$context={active:!1,chart:e,dataIndex:o,dataset:v,datasetIndex:h},c.update(c.$context),d.$datalabels.push(c),x.push(c);g.restore(),t.merge(f._listeners,b.listeners,{merger:function(t,e,a){e[t]=e[t]||{},e[t][r.index]=a[t],f._listened=!0}})},afterUpdate:function(t){t.$datalabels._labels=C.prepare(t.$datalabels._datasets)},afterDatasetsDraw:function(t){C.draw(t,t.$datalabels._labels)},beforeEvent:function(t,e){if(t.$datalabels._listened){var r=e.event;switch(r.type){case"mousemove":case"mouseout":I(t,r);break;case"click":!function(t,e){var r=t.$datalabels,a=r._listeners.click,o=a&&C.lookup(r._labels,e);o&&S(t,a,o,e)}(t,r)}}},afterEvent:function(t){var e,r,a,o,n,l,s,u=t.$datalabels,d=u._actives,c=u._actives=t.getActiveElements(),h=i(d,c);for(e=0,r=h.length;e<r;++e)if((n=h[e])[1])for(a=0,o=(s=n[0].element.$datalabels||[]).length;a<o;++a)(l=s[a]).$context.active=1===n[1],l.update(l.$context);(u._dirty||h.length)&&(C.update(u._labels),t.render()),delete u._dirty}}}));
 
 if(module.exports&&typeof module.exports==='object')window.ChartDataLabels=module.exports;})();</script>
-<script>
-/* SheetJS loader with automatic fallback across three sources.
-   Exposes window.XLSX_READY (a Promise) that the upload handler awaits. */
-window.XLSX_READY = (function () {
-  var sources = [
-    'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
-    'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js',
-    'xlsx.full.min.js'
-  ];
-  function tryNext(i) {
-    if (typeof XLSX !== 'undefined') return Promise.resolve();
-    if (i >= sources.length) {
-      return Promise.reject(new Error(
-        'Could not load the SheetJS (XLSX) library from any source.\n\nTried:\n  ' +
-        sources.join('\n  ') +
-        '\n\nCheck the network connection, or commit xlsx.full.min.js next to index.html.'
-      ));
-    }
-    return new Promise(function (resolve) {
-      var el = document.createElement('script');
-      el.src = sources[i];
-      el.onload = function () {
-        if (typeof XLSX !== 'undefined') { console.log('XLSX loaded from: ' + sources[i]); resolve(); }
-        else resolve(tryNext(i + 1));
-      };
-      el.onerror = function () { console.warn('XLSX source failed: ' + sources[i]); resolve(tryNext(i + 1)); };
-      document.head.appendChild(el);
-    });
-  }
-  return tryNext(0);
-})();
-</script>
+<script src="xlsx.full.min.js"></script>
 <script>/* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
  * (c) 2010-2023 Vladimir Agafonkin, (c) 2010-2011 CloudMade
@@ -1024,6 +1000,9 @@ window.XLSX_READY = (function () {
     <div class="tb-file" id="tbFile">—</div>
     <div id="tbChips"></div>
     <div class="tb-r">
+      <input id="tbVeh" class="bs" style="width:150px;height:26px" placeholder="Vehicle name…"
+             title="Shown in the chart header. Typed once and remembered for next time."
+             oninput="setVehicle(this.value)">
       <button class="btn" onclick="openCmp()">⇄ Compare</button>
       <button class="btn" onclick="toggleFilter()">🔍 Filter</button>
       <button class="btn" onclick="resetAll()">↺ Zoom</button>
@@ -1094,6 +1073,7 @@ window.XLSX_READY = (function () {
           <div class="cc"><div class="cch"><div><div class="cct">Amp-Hour & kWh</div></div><div class="cca"><button class="ccb" onclick="rz('dc2')">↺</button></div></div><div class="cwrap" style="height:250px"><canvas id="dc2"></canvas></div></div>
           <div class="cc"><div class="cch"><div><div class="cct">Current Requests</div></div><div class="cca"><button class="ccb" onclick="rz('dc3')">↺</button></div></div><div class="cwrap" style="height:250px"><canvas id="dc3"></canvas></div></div>
         </div>
+        <div class="cc"><div class="cch"><div><div class="cct">Combined Cycle Overview</div><div class="ccs">All channels on one plot — legend below</div></div><div class="cca"><button class="ccb" onclick="rz('dc4')">↺</button><button class="ccb" onclick="exp('dc4')">📸</button></div></div><div class="cwrap" style="height:520px"><canvas id="dc4"></canvas></div></div>
       </div>
 
       <!-- CELLS -->
@@ -1289,10 +1269,57 @@ window.XLSX_READY = (function () {
   <select id="drType" class="dr-sel" style="width:100%" onchange="applyType(this.value)">
     <option value="line">Line</option><option value="bar">Bar</option><option value="scatter">Scatter</option>
   </select>
+  <div class="dr-sec">Report Header</div>
+  <div style="font-size:9px;color:var(--faint);padding:0 0 4px 2px">Detected automatically — this is where each field came from.</div>
+  <div id="idcHint" style="font-size:9px;color:var(--faint);line-height:1.6;padding:2px 0 6px 2px"></div>
+  <div class="dr-sec">Chart Title</div>
+  <div class="dr-row"><label>Title</label><input type="text" class="dr-num" style="width:150px" id="drTitle" placeholder="Chart title…" oninput="applyTitle()"></div>
+  <button class="btn" style="width:100%;margin:2px 0 4px" onclick="resetTitle()">↺ Auto title</button>
+  <div style="font-size:9px;color:var(--faint);padding:0 0 4px 2px">" | " splits lines. Double-click the title or a legend entry on the chart to edit it there.</div>
   <div class="dr-sec">Axis Labels</div>
   <div class="dr-row"><label>X Label</label><input type="text" class="dr-num" style="width:150px" id="drX" placeholder="X axis…" oninput="applyLabels()"></div>
   <div class="dr-row"><label>Left Y Label</label><input type="text" class="dr-num" style="width:150px" id="drY" placeholder="Left Y…" oninput="applyLabels()"></div>
   <div class="dr-row"><label>Right Y Label</label><input type="text" class="dr-num" style="width:150px" id="drY1" placeholder="Right Y…" oninput="applyLabels()"></div>
+  <div class="dr-sec">Gridlines</div>
+  <div class="dr-row"><label>Show</label>
+    <select class="dr-sel" id="drGrid" onchange="applyGrid(this.value)">
+      <option value="both">Both</option>
+      <option value="y">Horizontal only</option>
+      <option value="x">Vertical only</option>
+      <option value="none">None</option>
+    </select></div>
+  <div class="dr-sec">Axis Scale <span style="font-weight:400;color:var(--faint)">— blank = auto</span></div>
+  <div class="sc" id="drXBox">
+    <div class="sc-head" onclick="togglePanel('drXBody','drXArw')">
+      <span class="sc-arw" id="drXArw">▶</span><span class="sc-name">X — Cycle / Clock Time</span></div>
+    <div class="sc-body" id="drXBody" style="display:none">
+      <div style="font-size:9px;color:var(--faint);padding:0 0 4px 2px">HH:MM:SS or plain seconds</div>
+      <div class="dr-row"><label>Minimum</label><input type="text" class="dr-num" id="drXMin" placeholder="Auto" onchange="applyAxis('x')"></div>
+      <div class="dr-row"><label>Maximum</label><input type="text" class="dr-num" id="drXMax" placeholder="Auto" onchange="applyAxis('x')"></div>
+      <div class="dr-row"><label>Major unit</label><input type="text" class="dr-num" id="drXStep" placeholder="Auto" onchange="applyAxis('x')"></div>
+      <button class="btn" style="width:100%;margin-top:4px" onclick="resetAxis('x')">↺ Auto</button>
+    </div>
+  </div>
+  <div class="sc" id="drYBox">
+    <div class="sc-head" onclick="togglePanel('drYBody','drYArw')">
+      <span class="sc-arw" id="drYArw">▶</span><span class="sc-name">Left Y</span></div>
+    <div class="sc-body" id="drYBody" style="display:none">
+      <div class="dr-row"><label>Minimum</label><input type="text" class="dr-num" id="drYMin" placeholder="Auto" onchange="applyAxis('y')"></div>
+      <div class="dr-row"><label>Maximum</label><input type="text" class="dr-num" id="drYMax" placeholder="Auto" onchange="applyAxis('y')"></div>
+      <div class="dr-row"><label>Major unit</label><input type="text" class="dr-num" id="drYStep" placeholder="Auto" onchange="applyAxis('y')"></div>
+      <button class="btn" style="width:100%;margin-top:4px" onclick="resetAxis('y')">↺ Auto</button>
+    </div>
+  </div>
+  <div class="sc" id="drY1Box">
+    <div class="sc-head" onclick="togglePanel('drY1Body','drY1Arw')">
+      <span class="sc-arw" id="drY1Arw">▶</span><span class="sc-name">Right Y</span></div>
+    <div class="sc-body" id="drY1Body" style="display:none">
+      <div class="dr-row"><label>Minimum</label><input type="text" class="dr-num" id="drY1Min" placeholder="Auto" onchange="applyAxis('y1')"></div>
+      <div class="dr-row"><label>Maximum</label><input type="text" class="dr-num" id="drY1Max" placeholder="Auto" onchange="applyAxis('y1')"></div>
+      <div class="dr-row"><label>Major unit</label><input type="text" class="dr-num" id="drY1Step" placeholder="Auto" onchange="applyAxis('y1')"></div>
+      <button class="btn" style="width:100%;margin-top:4px" onclick="resetAxis('y1')">↺ Auto</button>
+    </div>
+  </div>
   <div class="dr-sec">Series Settings</div>
   <div id="drSeries"></div>
   <button class="btn" style="width:100%;margin-top:10px;color:var(--red);border-color:var(--red)" onclick="toggleDrawer()">✕ Close</button>
@@ -1334,6 +1361,7 @@ window.XLSX_READY = (function () {
     <div id="annTab-marker">
       <div class="dr-row"><label>Time (HH:MM:SS)</label><input class="bs" id="annMTime" placeholder="07:53:23"></div>
       <div class="dr-row"><label>Value</label><input class="bs" id="annMVal" type="number" step="any"></div>
+      <div class="dr-row"><label>Axis</label><select class="dr-sel" id="annMAxis"></select></div>
       <div class="dr-row"><label>Label</label><input class="bs" id="annMLabel" placeholder="e.g. Fault trip"></div>
       <div class="dr-row"><label>Color</label><input type="color" class="dr-col" id="annMColor" value="#0f52ba"></div>
       <div style="display:flex;gap:8px;margin-top:8px">
@@ -1400,30 +1428,53 @@ const PAL=['#e63946','#f4a261','#2a9d8f','#457b9d','#8338ec',
 /* ── PLUGIN REGISTRATION ── */
 Chart.register(ChartZoom, ChartAnnotation, ChartDataLabels);
 
-/* Draws a dashed connector from a marker's fixed anchor point to its label
-   (offset via xAdjust/yAdjust) — pure pixel-space drawing, independent of
-   the annotation plugin's own callout, and never touches xValue/yValue so
-   dragging a label can never affect axis scaling. */
+/* The leader line joining a marker label to its anchor point is drawn by the
+   annotation plugin's own solid `callout` (configured in annAddMarker).
+   A second, dashed connector used to be drawn here as well, which put two
+   lines between the point and the label. */
+
+/* Blank band reserved above every plot. It is padding, not plot area, so it
+   costs no data space, and marker labels are allowed to be dragged up into
+   it — that is the room you get for parking a label clear of the traces. */
+const LBL_HEADROOM = 46;
+
+/* Ensure a chart has an annotation container, and return its annotations.
+
+   clip:false is the important part. The annotation plugin clips every
+   annotation to the plot area by default, so a label parked in the headroom
+   band above the plot was cut off at the border, or vanished entirely once
+   it cleared the top gridline.
+
+   Markers additionally set drawTime 'afterDraw' on themselves, which puts
+   them after the tooltip in the draw order — thresholds and regions keep
+   the default so they stay behind it. */
+function annStore(c){
+  const p=c.options.plugins;
+  if(!p.annotation) p.annotation={annotations:{}};
+  p.annotation.clip=false;
+  if(!p.annotation.annotations) p.annotation.annotations={};
+  return p.annotation.annotations;
+}
+
+/* Region a marker label may occupy: the plot area, extended upwards into
+   the headroom band, and never closer than 4px to the top of the canvas. */
+function annLabelBounds(c){
+  const ca=c.chartArea;
+  return {left:ca.left, right:ca.right, bottom:ca.bottom,
+          top:Math.max(4, ca.top-LBL_HEADROOM)};
+}
+
+/* Keeps every marker label inside that region.
+   Runs on afterLayout — after the scales and chartArea are final, but before
+   the annotation plugin builds its elements in afterUpdate — so a clamp made
+   here lands in the same frame. Without it a label anchored near the top or
+   the right edge is drawn half outside the canvas and its text is cut off. */
 Chart.register({
-  id:'annConnectors',
-  afterDraw(chart){
+  id:'annClampLabels',
+  afterLayout(chart){
     const anns=chart.options.plugins?.annotation?.annotations;if(!anns) return;
-    const ctx=chart.ctx;
     for(const k in anns){
-      const a=anns[k];
-      if(a.type!=='label'||!k.startsWith('m_')) continue;
-      const ax=a.xAdjust||0, ay=a.yAdjust||0;
-      if(!ax&&!ay) continue;
-      const px=chart.scales.x.getPixelForValue(a.xValue),py=chart.scales.y.getPixelForValue(a.yValue);
-      ctx.save();
-      ctx.strokeStyle=a.borderColor||'#0f52ba';
-      ctx.lineWidth=1.2;
-      ctx.setLineDash([3,3]);
-      ctx.beginPath();
-      ctx.moveTo(px,py);
-      ctx.lineTo(px+ax,py+ay);
-      ctx.stroke();
-      ctx.restore();
+      if(k.startsWith('m_')&&anns[k].type==='label') annClampLabel(chart,anns[k]);
     }
   }
 });
@@ -1484,11 +1535,19 @@ function secsToHMS(s) {
   return `${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor(s%3600/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
 }
 
-/* Parse a user-typed "HH:MM:SS" string → seconds since midnight, or null if invalid */
+/* Parse a user-typed time → seconds since midnight, or null if invalid.
+   Accepts "HH:MM:SS", "H:MM:SS", "MM:SS" (minutes:seconds) and a bare
+   number of seconds, so a hand-typed marker time is not rejected on a
+   technicality. */
 function hmsStrToSecs(s) {
-  const m = /^(\d{1,2}):(\d{1,2}):(\d{1,2})$/.exec((s||'').trim());
+  const str = (s||'').trim();
+  if (!str) return null;
+  if (/^\d+$/.test(str)) return +str;
+  const m = /^(\d{1,3}):(\d{1,2})(?::(\d{1,2}))?$/.exec(str);
   if (!m) return null;
-  return (+m[1])*3600 + (+m[2])*60 + (+m[3]);
+  return (m[3] !== undefined)
+    ? (+m[1])*3600 + (+m[2])*60 + (+m[3])
+    : (+m[1])*60 + (+m[2]);
 }
 
 /* Format any time value as HH:MM:SS string — reads exactly as Excel shows it */
@@ -1565,18 +1624,48 @@ dz.ondragleave=()=>dz.classList.remove('drag');
 dz.ondrop=e=>{e.preventDefault();dz.classList.remove('drag');loadFile(e.dataTransfer.files[0])};
 fi.onchange=e=>loadFile(e.target.files[0]);
 
+/* ------------------------------------------------------------
+   Header normalisation
+
+   Some Excel exports prefix ordinary channels with a "GENERAL." group,
+   e.g. "GENERAL.Battery Current(Amp)" instead of "Battery Current(Amp)".
+   Those columns are still read; the prefix is dropped from the key so
+   every chart / table / picker downstream sees (and shows) the clean name.
+
+   Only a dotted prefix is stripped, so a real channel that merely begins
+   with the word "General" is left alone. If the clean name is already taken
+   by another column, a " (2)", " (3)"… suffix is added instead of
+   overwriting it — the prefix is never shown either way.
+------------------------------------------------------------ */
+const GROUP_PREFIX = /^\s*GENERAL\s*\.\s*/i;
+
+function stripGroupPrefix(rows) {
+  if (!rows.length) return rows;
+  const keys  = Object.keys(rows[0]);
+  const taken = new Set(keys);
+  const map   = {};                 /* original key → display key */
+  let renamed = 0;
+
+  keys.forEach(k => {
+    const base = String(k).replace(GROUP_PREFIX, '').trim();
+    if (!base || base === k) { map[k] = k; return; }
+    let nk = base, n = 2;
+    while (taken.has(nk)) nk = `${base} (${n++})`;
+    map[k] = nk; taken.add(nk); renamed++;
+  });
+
+  if (!renamed) return rows;
+  console.log(`Stripped "GENERAL." prefix from ${renamed} column(s)`);
+  return rows.map(r => {
+    const o = {};
+    for (const k of keys) o[map[k]] = r[k];
+    return o;
+  });
+}
+
 function loadFile(file) {
   if (!file) return;
   sp.style.display = 'block';
-
-  /* Wait for the XLSX library if it hasn't finished loading yet. */
-  if (typeof XLSX === 'undefined') {
-    (window.XLSX_READY || Promise.reject(new Error('XLSX library not available.')))
-      .then(function () { loadFile(file); })
-      .catch(function (err) { sp.style.display = 'none'; alert(err.message); });
-    return;
-  }
-
   const reader = new FileReader();
   reader.onload = e => {
     try {
@@ -1605,6 +1694,12 @@ function loadFile(file) {
       ROWS = XLSX.utils.sheet_to_json(ws, { raw: true, defval: null });
 
       if (!ROWS.length) throw new Error('No data rows found in sheet: ' + sn);
+
+      /* Some exports qualify plain channels with a "GENERAL." group
+         (e.g. "GENERAL.Battery Current(Amp)"). Read them, but drop the
+         prefix everywhere so charts / tables / pickers show clean names. */
+      ROWS = stripGroupPrefix(ROWS);
+
       H = Object.keys(ROWS[0]);
       console.log(`Loaded: ${ROWS.length} rows × ${H.length} cols`);
 
@@ -1636,6 +1731,8 @@ function loadFile(file) {
 ============================================================ */
 function boot(fname) {
   SRC_FNAME = fname;
+  loadVehicle();          /* before the charts build, so the header has it */
+  try { localStorage.removeItem('bms.idColumns'); } catch(e) {}   /* old manual pins */
   document.getElementById('upScreen').style.display = 'none';
   document.getElementById('app').style.display = 'flex';
   document.getElementById('tbFile').textContent = fname;
@@ -1673,6 +1770,8 @@ function boot(fname) {
   document.getElementById('rto').value   = toLocalDT(t1);
   document.getElementById('rangeHint').textContent = `Data: ${secsToHMS(t0)} → ${secsToHMS(t1)}`;
 
+  updateIdHint();
+
   /* Build all views */
   buildKPIs();
   buildOverview();
@@ -1709,23 +1808,48 @@ function mkChart(id, datasets, opts={}) {
   const hasY1 = datasets.some(d => d.yAxisID === 'y1');
 
   const tickCB = v => secsToHMS(v); /* HH:MM:SS tick labels */
+  const idLines = identityLines();
 
   const c = new Chart(ctx, {
     type: opts.type || 'line',
     data: { datasets },
     options: {
       responsive: true, maintainAspectRatio: false, animation: false,
-      layout: { padding: { top: 28, right: 10 } },
+      layout: { padding: { top: LBL_HEADROOM, right: 10 } },
       interaction: { mode: 'index', intersect: false },
       plugins: {
         legend: {
           position: 'bottom',
-          labels: { color:'#334155', font:{family:"'JetBrains Mono'",size:9}, boxWidth:10, padding:8 }
+          /* boxHeight 0 collapses the swatch to a short stroke, so the legend
+             shows a line sample the way the Excel report does — and it
+             inherits each series' colour, width and dash pattern. Bars keep
+             a real box. */
+          labels: { color:'#334155', font:{family:"'JetBrains Mono'",size:9},
+                    boxWidth:24, boxHeight:(opts.type||'line')==='line'?0:undefined, padding:8 }
         },
         zoom: {
-          zoom: { wheel:{enabled:true}, pinch:{enabled:true}, mode:'x' },
+          /* Drag a region to zoom. Plain wheel is left to the page — it
+             used to zoom the chart, so scrolling past one was impossible.
+             Ctrl+wheel still zooms, Ctrl+drag pans. */
+          zoom: { drag:{ enabled:true, backgroundColor:'rgba(15,82,186,0.12)',
+                         borderColor:'#0f52ba', borderWidth:1 },
+                  wheel:{ enabled:true, modifierKey:'ctrl' },
+                  pinch:{ enabled:true }, mode:'x' },
           pan:  { enabled:true, mode:'x', modifierKey:'ctrl' }
         },
+        /* Heading. opts.chartTitle (a string or array of lines) wins;
+           otherwise the chart's own name is drawn, so every chart — and
+           therefore every exported PNG — carries a visible title. */
+        title: (opts.chartTitle || opts.title)
+          ? { display:true, text:opts.chartTitle || opts.title, color:'#1e293b',
+              font:{size:12,weight:'bold'}, padding:{top:2,bottom:opts.chartTitle?8:4} }
+          : { display:false },
+        /* BP ID / Cycle / Dock ID / Date under the heading. The combined
+           chart already shows it as its heading, so it is skipped there. */
+        subtitle: (!opts.chartTitle && idLines.length)
+          ? { display:true, text:idLines, color:'#64748b',
+              font:{size:9,family:"'JetBrains Mono'"}, padding:{top:0,bottom:8} }
+          : { display:false },
         datalabels: { display: false },
         annotation: { annotations: {} },
         tooltip: {
@@ -1764,13 +1888,15 @@ function mkChart(id, datasets, opts={}) {
     }
   });
   CH[id] = c;
+  c.$autoTitle = opts.chartTitle || null;   /* for "↺ Auto" in the drawer */
   const sel = document.getElementById('drChart');
   if (![...sel.options].some(o=>o.value===id)) sel.add(new Option(opts.title || id, id));
   ensureAnnBtn(id);
   return c;
 }
 
-/* Inject a 🏷 Annotate button into a chart card's toolbar, once, however the chart was built */
+/* Inject 🏷 Annotate + 🔖 End-label buttons into a chart card's toolbar,
+   once, however the chart was built */
 function ensureAnnBtn(id) {
   const cvs = document.getElementById(id);
   const cca = cvs?.closest('.cc')?.querySelector('.cca');
@@ -1781,18 +1907,99 @@ function ensureAnnBtn(id) {
   b.title = 'Annotate: markers, threshold lines, regions';
   b.onclick = () => openAnnotate(id);
   cca.appendChild(b);
+
+  const e = document.createElement('button');
+  e.className = 'ccb el-btn';
+  e.textContent = '🔖';
+  e.title = 'Excel-style end labels: series name + value on the last point';
+  e.onclick = () => toggleEndLabels(id);
+  cca.appendChild(e);
+
+  /* Some cards already carry an export button in their markup */
+  if(!/exp\(/.test(cca.innerHTML)){
+    const x = document.createElement('button');
+    x.className = 'ccb exp-btn';
+    x.textContent = '📸';
+    x.title = `Export PNG — ${EXPORT_W*EXPORT_SCALE} × ${EXPORT_H*EXPORT_SCALE}, white background`;
+    x.onclick = () => exp(id);
+    cca.appendChild(x);
+  }
+
+  const g = document.createElement('button');
+  g.className = 'ccb set-btn';
+  g.textContent = '⚙';
+  g.title = 'Settings for this chart — title, axes, series colours and labels';
+  g.onclick = () => openChartSettings(id);
+  cca.appendChild(g);
 }
 
-/* Build a dataset: x=XT[i] seconds, y=numeric value */
+/* Open the settings drawer already scoped to one chart, so each card has
+   its own settings entry point instead of one shared picker. */
+function openChartSettings(id){
+  if(!CH[id]) return;
+  const sel=document.getElementById('drChart');
+  if(sel && [...sel.options].some(o=>o.value===id)) sel.value=id;
+  loadSeries(id);
+  document.getElementById('drawer').classList.add('open');
+}
+
+/* ------------------------------------------------------------
+   Excel-style series labelling
+   Mirrors the callout Excel puts at the end of a plotted series,
+   e.g. "Dock +Ve Temperature(Deg C), 87".
+------------------------------------------------------------ */
+function excelEndLabel(ds) {
+  const col = (typeof ds.borderColor === 'string') ? ds.borderColor : '#334155';
+  return {
+    $excel: true,
+    display: ctx => ctx.dataIndex === ctx.dataset.data.length - 1,
+    anchor: 'end', align: 'top', offset: 4, clamp: true, clip: false,
+    color: col,
+    font: { size: 9, weight: 'bold', family: "'JetBrains Mono'" },
+    formatter: (val, ctx) => {
+      const y = val?.y ?? val;
+      const n = (typeof y === 'number')
+        ? (Math.abs(y) >= 100 ? Math.round(y) : parseFloat(y.toFixed(2)))
+        : y;
+      return `${ctx.dataset.label}, ${n}`;
+    },
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    borderColor: col, borderWidth: 1, borderRadius: 3,
+    padding: { top: 2, bottom: 2, left: 4, right: 4 }
+  };
+}
+
+/* Toggle the Excel look for every series on one chart */
+function toggleEndLabels(id) {
+  const c = CH[id]; if (!c) return;
+  const on = !c.$endLabels;
+  c.$endLabels = on;
+  c.data.datasets.forEach(ds => {
+    if (on) { ds.$dlPrev = ds.datalabels; ds.datalabels = excelEndLabel(ds); }
+    else    { ds.datalabels = ds.$dlPrev || { display: false }; }
+  });
+  if (c.options.layout?.padding) c.options.layout.padding.top = on ? LBL_HEADROOM + 14 : LBL_HEADROOM;
+  c.update();
+  document.getElementById(id)?.closest('.cc')?.querySelector('.el-btn')
+    ?.classList.toggle('active-sort', on);
+}
+
+/* Build a dataset: x=XT[i] seconds (or opts.xs[i] when given), y=numeric value.
+   opts.fn rewrites each y — used to give a channel the sign convention the
+   report expects when the log stores it unsigned. */
 function mkDS(label, col, color, opts={}) {
+  const xs = opts.xs || XT;
   const data = ROWS.map((r,i) => {
-    const x = XT[i], y = parseFloat(r[col]);
-    return (x !== null && !isNaN(y)) ? {x, y} : null;
+    const x = xs[i];
+    let y = parseFloat(r[col]);
+    if (!isNaN(y) && opts.fn) y = opts.fn(y);
+    return (x !== null && x !== undefined && !isNaN(y)) ? {x, y} : null;
   }).filter(Boolean);
   return {
     label, data,
     borderColor: color, backgroundColor: color+'22',
-    borderWidth: opts.w||1.5, tension:0.2, pointRadius:0,
+    borderWidth: opts.w||1.5, borderDash: opts.dash||[],
+    tension: opts.tension!==undefined?opts.tension:0.2, pointRadius:0,
     fill: opts.fill||false, yAxisID: opts.ax||'y'
   };
 }
@@ -1846,9 +2053,213 @@ function buildDischarge() {
   mkChart('dc2',[mkDS('Amp-Hour','Amphere Hour(Ahr)','#0f52ba'),mkDS('kWh','Kilowatt Hour(kWHr)','#d97706',{ax:'y1'})],{title:'Energy'});
   const d3=[];
   if(ROWS[0]?.['Charge Current Request(Amp)']!=null) d3.push(mkDS('Chg Req(A)','Charge Current Request(Amp)','#0f52ba'));
-  if(ROWS[0]?.['Dischrge Current Request(Amp)']!=null) d3.push(mkDS('Dis Req(A)','Dischrge Current Request(Amp)','#dc2626'));
+  /* Negative = current leaving the pack, matching the combined chart */
+  if(ROWS[0]?.['Dischrge Current Request(Amp)']!=null) d3.push(mkDS('Dis Req(A)','Dischrge Current Request(Amp)','#dc2626',{fn:v=>-Math.abs(v)}));
   if(ROWS[0]?.['Regen Current Request(Amp)']!=null) d3.push(mkDS('Regen(A)','Regen Current Request(Amp)','#059669'));
   if(d3.length) mkChart('dc3',d3,{title:'Current Requests'});
+  buildCombined();
+}
+
+/* ------------------------------------------------------------
+   Combined cycle overview — the single all-channel plot used in the
+   Excel cycle reports: every channel on one set of axes, dock
+   temperatures on the right axis, series legend along the bottom,
+   and the pack/dock/vehicle identity as the chart title.
+   X is Cycle Time when the column exists, so the trace starts at
+   0:00:00 like the report; otherwise it falls back to clock time.
+------------------------------------------------------------ */
+
+/* Excel report colours, in the report's own series order.
+   Columns are matched by pattern, not exact text: the dock temperature
+   headers carry a group prefix in some exports, which is why an exact-name
+   lookup silently dropped both of them from this chart. */
+const CMB_SERIES = [
+  {lbl:'Battery Current(Amp)',          re:/battery\s*current\(amp\)/i,              c:'#1f4e79', dash:[2,2], w:1  },
+  {lbl:'SOC(%)',                        re:/(^|\.)\s*soc\s*\(%\)\s*$/i,              c:'#ed7d31',             w:2  },
+  {lbl:'Amphere Hour(Ahr)',             re:/amp[he]+re\s*hour\(ahr\)/i,              c:'#2e7d32',             w:1.6},
+  {lbl:'Speed (CAN)(Kmph)',             re:/speed\s*\(can\)\(kmph\)/i,               c:'#41b6e6', dash:[2,2], w:1  },
+  {lbl:'Distance Travelled (CAN)(Kms)', re:/distance\s*travelled\s*\(can\)\(kms\)/i, c:'#c0399f',             w:1.6},
+  /* The log stores the discharge request unsigned. Plot it negative so it
+     reads as current leaving the pack, the way the Excel report shows it.
+     -abs rather than negation, so a file that already signs it stays right. */
+  {lbl:'Dischrge Current Request(Amp)', re:/disch(?:a)?rge\s*current\s*request/i,    c:'#a0522d',             w:1.6, fn:v=>-Math.abs(v)},
+  {lbl:'Dock +Ve Temperature(Deg C)',   re:/dock.*\+ve.*temp/i,                      c:'#5cc85c',             w:1.8, ax:'y1'},
+  {lbl:'Dock -Ve Temperature(Deg C)',   re:/dock.*-ve.*temp/i,                       c:'#17375e',             w:1.8, ax:'y1'},
+];
+
+function buildCombined() {
+  if (!document.getElementById('dc4')) return;
+
+  /* Cycle Time preferred, clock time as fallback */
+  const hasCT = H.includes('Cycle Time');
+  /* timeToSecs, not ctToSecs — the latter turns an unparsable cell into 0,
+     which would stack those samples on the y axis at x=0 */
+  const xs = hasCT ? ROWS.map(r => timeToSecs(r['Cycle Time'])) : XT;
+
+  const ds = CMB_SERIES
+    .map(s => ({s, col: H.find(h => s.re.test(h))}))
+    .filter(x => x.col)
+    .map(({s,col}) => mkDS(s.lbl, col, s.c, {xs, w:s.w, dash:s.dash, ax:s.ax, fn:s.fn, tension:0}));
+
+  if (!ds.length) return;
+
+  mkChart('dc4', ds, {
+    title: 'Combined Cycle Overview',
+    chartTitle: combinedTitle(),
+    xL: hasCT ? 'Cycle Time (HH:MM:SS)' : 'Time (HH:MM:SS)',
+    y1L: '°C',
+    z0: false
+  });
+}
+
+/* Report heading built from whatever identity columns the sheet carries.
+   Anything missing is simply left out rather than printed blank. */
+/* ------------------------------------------------------------
+   Vehicle name
+
+   Logs do not always carry it, and when they do it is often wrong, so it
+   can be typed in the toolbar. A typed name wins over the column, is kept
+   in localStorage, and becomes part of the default chart header for every
+   file opened afterwards.
+------------------------------------------------------------ */
+const VEH_KEY = 'bms.vehicleName';
+let VEHICLE = '';
+
+function loadVehicle(){
+  try { VEHICLE = localStorage.getItem(VEH_KEY) || ''; } catch(e) { VEHICLE = ''; }
+  const el = document.getElementById('tbVeh');
+  if (el) el.value = VEHICLE;
+}
+
+function setVehicle(v){
+  VEHICLE = (v||'').trim();
+  try { localStorage.setItem(VEH_KEY, VEHICLE); } catch(e) {}
+  applyCombinedTitle();
+}
+
+/* Refresh the identity on every chart — the combined chart carries it as
+   its heading, the rest as a subtitle. Hand-typed headings are left alone. */
+function applyCombinedTitle(){
+  const lines = identityLines();
+  Object.entries(CH).forEach(([id,c]) => {
+    if (!c) return;
+    if (id === 'dc4') {
+      if (c.$titleEdited) return;
+      const t = lines.length ? lines : ['Combined Cycle Overview'];
+      setChartTitle(c, t.join(' | '));         /* setChartTitle updates */
+      return;
+    }
+    const st = c.options.plugins?.subtitle;
+    if (!st) return;
+    st.display = lines.length > 0;
+    st.text = lines;
+    c.update();
+  });
+  const c = CH[ACT];
+  if (c) document.getElementById('drTitle').value = chartTitleText(c);
+}
+
+/* First non-empty value in a column. Identity fields are sometimes blank on
+   the opening rows, so reading ROWS[0] alone left the header half empty. */
+function firstVal(col){
+  if(!col) return null;
+  for(let i=0;i<ROWS.length;i++){
+    const v = ROWS[i][col];
+    if(v !== null && v !== undefined && String(v).trim() !== '') return v;
+  }
+  return null;
+}
+
+/* Columns carrying the report identity. Names vary between exports — the
+   dock column shows up as Dock ID, Dock Identifier, Dock Identification or
+   MDock — so each field lists the patterns it will accept. */
+const ID_TAIL = String.raw`(id\b|ident|serial|s\s*\/?\s*n\b|number|no\b|name)`;
+const ID_COLS = {
+  bp:    [new RegExp(String.raw`\b(bp|battery(\s*pack)?)\s*${ID_TAIL}`,'i'), /^bpid\b/i],
+  cycle: [/^cycle\s*number/i, /\bcycle\s*(number|no\b|count|id\b)/i],
+  dock:  [new RegExp(String.raw`\bm?\s*dock\s*${ID_TAIL}`,'i'), /\bm\s*dock\b/i],
+  date:  [/^date\s*\(/i, /^date\b/i],
+  veh:   [/\bvehicle\s*(name|id\b|no\b)/i, /\bvehicle\b/i],
+};
+
+/* Fault and diagnostic columns are named after the thing they report, so a
+   flag like "FAULT25.7-BP Serial number no" matches the pack-ID pattern
+   while holding no identity at all. Never treat these as identity columns. */
+const ID_EXCLUDE = /fault|reason|status|flag|error|warn|alert|disconnect|threshold|limit|config|version|request/i;
+
+/* Every header matching any pattern, in pattern order, de-duplicated */
+function findHeaders(pats){
+  const out=[];
+  for(const re of pats) for(const h of H) if(re.test(h) && !out.includes(h)) out.push(h);
+  return out;
+}
+
+/* Pick the first candidate that actually carries a value. Several columns
+   can match a field; the one with data is the real one. */
+function resolveIdCol(k){
+  const cands = findHeaders(ID_COLS[k]).filter(h => !ID_EXCLUDE.test(h));
+  for (const h of cands) if (firstVal(h) !== null) return h;
+  return cands[0] || null;
+}
+
+/* Battery pack serial from the file name, up to the first "-".
+   Exports are named after the pack, and the column is unreliable. */
+function bpFromFilename(){
+  if (!SRC_FNAME) return null;
+  const base = String(SRC_FNAME).replace(/\.[^.]+$/, '').trim();
+  const head = base.split('-')[0].trim();
+  return head || null;
+}
+
+/* Read-only readout of where each field came from */
+function updateIdHint(){
+  const el=document.getElementById('idcHint'); if(!el) return;
+  const rows=[['BP ID', bpFromFilename() ? 'file name' : srcOf('bp')],
+              ['Cycle',   srcOf('cycle')],
+              ['Dock ID', srcOf('dock')],
+              ['Date',    srcOf('date')],
+              ['Vehicle', VEHICLE ? 'typed above' : srcOf('veh')]];
+  el.innerHTML = rows.map(([n,s]) => `${n} → ${s}`).join('<br>');
+}
+function srcOf(k){
+  const col=resolveIdCol(k);
+  if(!col) return '<i>not found</i>';
+  const short=String(col).substring(0,34);
+  return firstVal(col)===null ? `${short} <i>(empty)</i>` : short;
+}
+
+/* BP ID / Cycle / Dock ID / Date, plus the vehicle name on a second line.
+   Returns [] when the sheet carries none of them. Every chart shows this,
+   so an exported PNG identifies itself without extra captioning. */
+function identityLines() {
+  const cols = {};
+  const val  = k => {
+    cols[k] = resolveIdCol(k);
+    const v = firstVal(cols[k]);
+    return (v === null) ? null : String(v).trim();
+  };
+
+  /* File name first — that is where the pack serial reliably lives */
+  const bp   = bpFromFilename() || val('bp');
+  const cyc  = val('cycle');
+  const dock = val('dock');
+  /* A name typed in the toolbar overrides whatever the log claims */
+  const veh  = VEHICLE || val('veh');
+  const dRaw = firstVal(cols.date = resolveIdCol('date'));
+  const date = dRaw === null ? null : fmtDate(dRaw);
+
+  const l1 = [bp   && `BP ID: ${bp}`,
+              cyc  && `Cycle: ${cyc}`,
+              dock && `Dock ID: ${dock}`,
+              date && `Date: ${date}`].filter(Boolean).join('   ');
+  const l2 = veh ? `Vehicle Name: ${veh}` : null;
+  return [l1, l2].filter(Boolean);
+}
+
+/* The combined chart uses the identity as its main heading, like the report */
+function combinedTitle() {
+  const lines = identityLines();
+  return lines.length ? lines : 'Combined Cycle Overview';
 }
 
 /* ============================================================
@@ -1957,9 +2368,9 @@ function buildSpread() {
   CH['cd']=new Chart(document.getElementById('cd'),{
     type:'line',data:{datasets:[{label:'Spread(mV)',data:delta,borderColor:'#dc2626',backgroundColor:'#dc262622',borderWidth:1.5,tension:0.3,pointRadius:0,fill:true}]},
     options:{responsive:true,maintainAspectRatio:false,animation:false,
-      layout:{padding:{top:28,right:10}},
-      plugins:{legend:{labels:{color:'#334155',font:{family:"'JetBrains Mono'",size:9},boxWidth:10}},
-        zoom:{zoom:{wheel:{enabled:true},mode:'x'},pan:{enabled:true,mode:'x',modifierKey:'ctrl'}},datalabels:{display:false},
+      layout:{padding:{top:LBL_HEADROOM,right:10}},
+      plugins:{legend:{labels:{color:'#334155',font:{family:"'JetBrains Mono'",size:9},boxWidth:24,boxHeight:0}},
+        zoom:{zoom:{drag:{enabled:true,backgroundColor:'rgba(15,82,186,0.12)',borderColor:'#0f52ba',borderWidth:1},wheel:{enabled:true,modifierKey:'ctrl'},mode:'x'},pan:{enabled:true,mode:'x',modifierKey:'ctrl'}},datalabels:{display:false},
         annotation:{annotations:{thresh:{type:'line',yMin:100,yMax:100,borderColor:'#dc2626',borderWidth:1.5,borderDash:[5,4],
           label:{display:true,content:'100mV Threshold',color:'#dc2626',font:{size:9},position:'end'}}}},
         tooltip:{callbacks:{title:items=>`Time: ${secsToHMS(items[0]?.parsed?.x||0)}`}}},
@@ -2021,11 +2432,11 @@ function rebuildCT() {
     ]},
     options:{
       responsive:true, maintainAspectRatio:false, animation:false,
-      layout:{padding:{top:28,right:10}},
+      layout:{padding:{top:LBL_HEADROOM,right:10}},
       interaction:{mode:'index',intersect:false},
       plugins:{
-        legend:{position:'bottom',labels:{color:'#334155',font:{family:"'JetBrains Mono'",size:9},boxWidth:10,padding:8}},
-        zoom:{zoom:{wheel:{enabled:true},mode:'x'},pan:{enabled:true,mode:'x',modifierKey:'ctrl'}},
+        legend:{position:'bottom',labels:{color:'#334155',font:{family:"'JetBrains Mono'",size:9},boxWidth:24,boxHeight:0,padding:8}},
+        zoom:{zoom:{drag:{enabled:true,backgroundColor:'rgba(15,82,186,0.12)',borderColor:'#0f52ba',borderWidth:1},wheel:{enabled:true,modifierKey:'ctrl'},mode:'x'},pan:{enabled:true,mode:'x',modifierKey:'ctrl'}},
         datalabels:{display:false},
         tooltip:{callbacks:{title:items=>`Cycle Time: ${secsToHMS(items[0]?.parsed?.x||0)}`}}
       },
@@ -2071,10 +2482,10 @@ function buildAlerts() {
   CH['al']=new Chart(document.getElementById('al'),{
     type:'scatter',data:{datasets:[{label:'Alert',data:ad,borderColor:'#dc2626',backgroundColor:'#dc2626cc',pointRadius:5,pointStyle:'triangle'}]},
     options:{responsive:true,maintainAspectRatio:false,animation:false,
-      layout:{padding:{top:28,right:10}},
+      layout:{padding:{top:LBL_HEADROOM,right:10}},
       plugins:{legend:{labels:{color:'#334155',font:{family:"'JetBrains Mono'",size:9}}},
         datalabels:{display:true,formatter:v=>v.y,color:'#dc2626',font:{size:8,weight:'bold'},anchor:'top',align:'top'},
-        zoom:{zoom:{wheel:{enabled:true},mode:'x'},pan:{enabled:true,mode:'x',modifierKey:'ctrl'}},
+        zoom:{zoom:{drag:{enabled:true,backgroundColor:'rgba(15,82,186,0.12)',borderColor:'#0f52ba',borderWidth:1},wheel:{enabled:true,modifierKey:'ctrl'},mode:'x'},pan:{enabled:true,mode:'x',modifierKey:'ctrl'}},
         tooltip:{callbacks:{title:items=>`Time: ${secsToHMS(items[0]?.parsed?.x||0)}`}}},
       scales:{x:{type:'linear',ticks:{color:'#94a3b8',font:{family:"'JetBrains Mono'",size:8},callback:secsToHMS},grid:{color:'#f1f5f9'},title:{display:true,text:'Time (HH:MM:SS)',color:'#64748b',font:{size:9}}},
         y:{ticks:{color:'#94a3b8',font:{family:"'JetBrains Mono'",size:8}},grid:{color:'#f1f5f9'}}}}
@@ -2340,7 +2751,7 @@ function addCust(){
     mkChart(id,ds,{type:typ,title:ttl,z0:false,xL:xIsTime?'Time (HH:MM:SS)':'Cycle Time (HH:MM:SS)'});
   } else {
     if(CH[id]) CH[id].destroy();
-    CH[id]=new Chart(document.getElementById(id),{type:typ,data:{datasets:ds},options:{responsive:true,maintainAspectRatio:false,animation:false,layout:{padding:{top:28,right:10}},plugins:{legend:{labels:{color:'#334155',font:{family:"'JetBrains Mono'",size:9},boxWidth:10}},datalabels:{display:false},annotation:{annotations:{}}},scales:{x:{ticks:{color:'#94a3b8',font:{family:"'JetBrains Mono'",size:8}},grid:{color:'#f1f5f9'}},y:{ticks:{color:'#94a3b8'},grid:{color:'#f1f5f9'}}}}});
+    CH[id]=new Chart(document.getElementById(id),{type:typ,data:{datasets:ds},options:{responsive:true,maintainAspectRatio:false,animation:false,layout:{padding:{top:LBL_HEADROOM,right:10}},plugins:{legend:{labels:{color:'#334155',font:{family:"'JetBrains Mono'",size:9},boxWidth:24,boxHeight:typ==='line'?0:undefined}},datalabels:{display:false},annotation:{annotations:{}}},scales:{x:{ticks:{color:'#94a3b8',font:{family:"'JetBrains Mono'",size:8}},grid:{color:'#f1f5f9'}},y:{ticks:{color:'#94a3b8'},grid:{color:'#f1f5f9'}}}}});
     ensureAnnBtn(id);
   }
 }
@@ -2356,11 +2767,28 @@ function loadSeries(id){
   const c=CH[id];if(!c) return;
   ACT=id;
   document.getElementById('drType').value=c.config.type;
+  /* Reflect this chart's own title and axis labels, so the drawer always
+     shows the settings of the chart it was opened from */
+  document.getElementById('drTitle').value=chartTitleText(c);
+  const lblOf=t=>(t&&t.display!==false&&t.text)?t.text:'';
+  document.getElementById('drX').value =lblOf(c.options.scales?.x?.title);
+  document.getElementById('drY').value =lblOf(c.options.scales?.y?.title);
+  document.getElementById('drY1').value=lblOf(c.options.scales?.y1?.title);
+  loadAxisScale(c);
+  loadGrid(c);
   const cont=document.getElementById('drSeries');cont.innerHTML='';
   c.data.datasets.forEach((ds,i)=>{
     const hexCol=(ds.borderColor||'#0f52ba').startsWith('#')?ds.borderColor.substring(0,7):'#0f52ba';
     const div=document.createElement('div');div.className='sc';
-    div.innerHTML=`<div class="sc-name" title="${ds.label}">${ds.label}</div>
+    const safe=String(ds.label??'').replace(/"/g,'&quot;');
+    /* Collapsed by default — click the row to reveal this series' controls */
+    div.innerHTML=`<div class="sc-head" onclick="toggleSeries(${i})">
+        <span class="sc-arw" id="sc_arw_${i}">▶</span>
+        <span class="sc-swatch" style="background:${hexCol}"></span>
+        <span class="sc-name" title="${safe}">${safe}</span>
+      </div>
+      <div class="sc-body" id="sc_body_${i}" style="display:none">
+      <div class="dr-row"><label>Name</label><input type="text" class="dr-num" style="width:150px" value="${safe}" oninput="udS(${i},'label',this.value)"></div>
       <div class="dr-row"><label>Color</label><input type="color" class="dr-col" value="${hexCol}" onchange="udS(${i},'col',this.value)"></div>
       <div class="dr-row"><label>Line Width</label><input type="number" class="dr-num" min="0.5" max="10" step="0.5" value="${ds.borderWidth||1.5}" oninput="udS(${i},'w',this.value)"></div>
       <div class="dr-row"><label>Line Style</label>
@@ -2394,6 +2822,7 @@ function loadSeries(id){
         <select class="dr-sel" id="dl_mode_${i}" onchange="udS(${i},'dlmode',this.value)">
           <option value="off">Off</option><option value="top">Above Point</option>
           <option value="center">At Point</option><option value="bottom">Below Point</option>
+          <option value="series">End Label (name + value)</option>
         </select></div>
       <div class="dr-row"><label>Show On</label>
         <select class="dr-sel" id="dl_freq_${i}" onchange="udS(${i},'dlfreq',this.value)">
@@ -2408,15 +2837,35 @@ function loadSeries(id){
       <div class="dr-row"><label>Visible</label>
         <select class="dr-sel" onchange="udS(${i},'vis',this.value)">
           <option value="1">Visible</option><option value="0">Hidden</option>
-        </select></div>`;
+        </select></div>
+      </div>`;
     cont.appendChild(div);
   });
 }
 
+/* Collapse / expand a drawer panel */
+function togglePanel(bodyId, arwId){
+  const b=document.getElementById(bodyId), a=document.getElementById(arwId);
+  if(!b) return;
+  const open = b.style.display==='none';
+  b.style.display = open ? '' : 'none';
+  if(a) a.textContent = open ? '▼' : '▶';
+}
+function toggleSeries(i){ togglePanel('sc_body_'+i, 'sc_arw_'+i); }
+
 function udS(i,t,v){
   const c=CH[ACT];if(!c) return;
   const ds=c.data.datasets[i];
-  if(t==='col'){ds.borderColor=v;ds.backgroundColor=v+'22';}
+  /* Keep the collapsed row's name and colour chip in step */
+  const head=document.getElementById('sc_arw_'+i)?.parentElement;
+  if(t==='label'){
+    ds.label=v;
+    const n=head?.querySelector('.sc-name'); if(n){ n.textContent=v; n.title=v; }
+  }
+  else if(t==='col'){
+    ds.borderColor=v; ds.backgroundColor=v+'22';
+    const s=head?.querySelector('.sc-swatch'); if(s) s.style.background=v;
+  }
   else if(t==='w') ds.borderWidth=+v;
   else if(t==='dash') ds.borderDash=v==='solid'?[]:v==='dashed'?[8,4]:v==='dotted'?[2,4]:[8,4,2,4];
   else if(t==='tension') ds.tension=+v;
@@ -2430,6 +2879,7 @@ function udS(i,t,v){
     const freq=document.getElementById(`dl_freq_${i}`)?.value||'all';
     const fmtFn=dlFmt(fmt);
     if(v==='off') ds.datalabels={display:false};
+    else if(v==='series') ds.datalabels=excelEndLabel(ds);
     else ds.datalabels={display:mkDLDisplay(freq),anchor:v==='top'?'end':v==='bottom'?'start':'center',align:v,
       color:ds.borderColor||'#334155',font:{size:9,weight:'bold',family:"'JetBrains Mono'"},
       formatter:(val)=>fmtFn(val?.y??val),
@@ -2437,10 +2887,13 @@ function udS(i,t,v){
       borderWidth:1,borderRadius:3,padding:{top:2,bottom:2,left:4,right:4}};
   }
   else if(t==='dlfmt'){
-    if(ds.datalabels?.display!==false){const fn=dlFmt(v);if(ds.datalabels) ds.datalabels.formatter=val=>fn(val?.y??val);}
+    /* End labels carry their own "name, value" formatter — leave them alone */
+    if(ds.datalabels&&!ds.datalabels.$excel&&ds.datalabels.display!==false){
+      const fn=dlFmt(v);ds.datalabels.formatter=val=>fn(val?.y??val);
+    }
   }
   else if(t==='dlfreq'){
-    if(ds.datalabels&&ds.datalabels.display!==false) ds.datalabels.display=mkDLDisplay(v);
+    if(ds.datalabels&&!ds.datalabels.$excel&&ds.datalabels.display!==false) ds.datalabels.display=mkDLDisplay(v);
   }
   c.update();
 }
@@ -2462,7 +2915,220 @@ function mkDLDisplay(freq){
     return (y>=py&&y>=ny)||(y<=py&&y<=ny);
   };
 }
-function applyType(v){const c=CH[ACT];if(!c) return;c.config.type=v;c.update();}
+function applyType(v){
+  const c=CH[ACT];if(!c) return;
+  c.config.type=v;
+  /* Line swatch for lines, real box for bars */
+  const lb=c.options.plugins?.legend?.labels;
+  if(lb) lb.boxHeight = (v==='line') ? 0 : undefined;
+  c.update();
+}
+/* ------------------------------------------------------------
+   Edit labels on the chart itself
+
+   Double-click the title band to retype the chart title, or a legend
+   entry to rename that series. An input is overlaid exactly where the
+   text sits, so the edit happens in place rather than in a dialog.
+   Use " | " in a title to split it over several lines.
+------------------------------------------------------------ */
+let EDIT_BOX = null;
+
+function closeInlineEdit(){
+  if(EDIT_BOX){ const el=EDIT_BOX; EDIT_BOX=null; el.remove(); }
+}
+
+function inlineEdit(chart, box, value, onCommit){
+  closeInlineEdit();
+  const wrap = chart.canvas.parentElement;
+  if(getComputedStyle(wrap).position==='static') wrap.style.position='relative';
+
+  const inp=document.createElement('input');
+  inp.type='text'; inp.value=value||'';
+  inp.style.cssText=`position:absolute;left:${Math.max(2,box.left)}px;top:${Math.max(2,box.top)}px;`+
+    `width:${Math.max(140,box.width)}px;height:${Math.max(22,box.height)}px;z-index:60;`+
+    `font:600 11px var(--mono),monospace;text-align:center;color:#1e293b;`+
+    `background:#fff;border:1px solid var(--acc,#0f52ba);border-radius:4px;padding:0 6px;outline:none`;
+  wrap.appendChild(inp);
+  inp.focus(); inp.select();
+  EDIT_BOX=inp;
+
+  let done=false;
+  const finish=(commit)=>{
+    if(done) return; done=true;
+    const v=inp.value;
+    EDIT_BOX=null; inp.remove();
+    if(commit) onCommit(v);
+  };
+  inp.addEventListener('keydown',e=>{
+    e.stopPropagation();
+    if(e.key==='Enter') finish(true);
+    else if(e.key==='Escape') finish(false);
+  });
+  inp.addEventListener('blur',()=>finish(true));
+  inp.addEventListener('mousedown',e=>e.stopPropagation());
+}
+
+/* " | " separates title lines, an empty string hides the title */
+function setChartTitle(c,text){
+  const t=(text||'').trim();
+  if(!c.options.plugins.title) c.options.plugins.title={};
+  const T=c.options.plugins.title;
+  if(!t){ T.display=false; T.text=''; }
+  else {
+    T.display=true;
+    T.text = t.includes('|') ? t.split('|').map(s=>s.trim()).filter(Boolean) : t;
+    T.color='#1e293b'; T.font={size:12,weight:'bold'}; T.padding={top:2,bottom:10};
+  }
+  c.update();
+}
+
+function chartTitleText(c){
+  const t=c.options.plugins?.title;
+  if(!t||!t.text) return '';
+  return Array.isArray(t.text) ? t.text.join(' | ') : String(t.text);
+}
+
+document.addEventListener('dblclick',e=>{
+  const cvs=e.target.closest?.('canvas'); if(!cvs) return;
+  const c=CH[cvs.id]; if(!c) return;
+  const pos=Chart.helpers.getRelativePosition(e,c);
+
+  /* A legend entry → rename that series */
+  const lg=c.legend;
+  if(lg?.legendHitBoxes){
+    for(let i=0;i<lg.legendHitBoxes.length;i++){
+      const hb=lg.legendHitBoxes[i];
+      if(pos.x>=hb.left&&pos.x<=hb.left+hb.width&&pos.y>=hb.top&&pos.y<=hb.top+hb.height){
+        const di=lg.legendItems[i]?.datasetIndex ?? i;
+        const ds=c.data.datasets[di]; if(!ds) return;
+        e.preventDefault();
+        inlineEdit(c,{left:hb.left,top:hb.top-3,width:Math.max(160,hb.width),height:hb.height+6},
+          ds.label, v=>{ const n=v.trim(); if(n){ ds.label=n; c.update(); if(ACT===cvs.id) loadSeries(cvs.id); } });
+        return;
+      }
+    }
+  }
+
+  /* The band above the plot → edit the chart title, unless a marker
+     label is parked there, which stays draggable instead. */
+  if(pos.y < c.chartArea.top && !annLabelAt(c,e)){
+    e.preventDefault();
+    inlineEdit(c,{left:c.chartArea.left,top:4,
+                  width:c.chartArea.right-c.chartArea.left,height:22},
+      chartTitleText(c), v=>{ c.$titleEdited=true; setChartTitle(c,v); });
+  }
+});
+
+function applyTitle(){
+  const c=CH[ACT]; if(!c) return;
+  c.$titleEdited=true;          /* keep auto-updates from overwriting it */
+  setChartTitle(c,document.getElementById('drTitle').value);
+}
+
+/* Back to the generated header — recomputed, so it picks up the current
+   vehicle name rather than restoring a stale string */
+function resetTitle(){
+  const c=CH[ACT]; if(!c) return;
+  c.$titleEdited=false;
+  const t = (ACT==='dc4') ? combinedTitle() : c.$autoTitle;
+  setChartTitle(c, Array.isArray(t) ? t.join(' | ') : (t||''));
+  document.getElementById('drTitle').value=chartTitleText(c);
+}
+
+/* ------------------------------------------------------------
+   Axis scale — Excel's Minimum / Maximum / Major unit, per axis.
+   The X axis is time, so its three fields accept HH:MM:SS as well as a
+   plain second count; a major unit of 00:05:00 gives a tick every five
+   minutes. A blank field means auto, exactly as it does in Excel.
+------------------------------------------------------------ */
+const AX_PREFIX = {x:'drX', y:'drY', y1:'drY1'};
+
+/* Gridlines, per chart. A fine major unit turns the plot into a dense mesh,
+   so this is the way to quiet it down — and the export captures whatever is
+   on screen, so switching them off here also cleans up the PNG. */
+function applyGrid(v){
+  const c=CH[ACT]; if(!c) return;
+  const g=(sc)=>{ if(!sc) return null; if(!sc.grid) sc.grid={}; return sc.grid; };
+  const gx=g(c.options.scales?.x), gy=g(c.options.scales?.y), gy1=g(c.options.scales?.y1);
+  if(gx)  gx.display = (v==='both'||v==='x');
+  if(gy)  gy.display = (v==='both'||v==='y');
+  if(gy1) gy1.drawOnChartArea = false;   /* right axis never doubles the mesh */
+  c.update();
+}
+
+function loadGrid(c){
+  const el=document.getElementById('drGrid'); if(!el) return;
+  const gx=c.options.scales?.x?.grid?.display!==false;
+  const gy=c.options.scales?.y?.grid?.display!==false;
+  el.value = (gx&&gy) ? 'both' : gx ? 'x' : gy ? 'y' : 'none';
+}
+
+/* HH:MM:SS on the time axis, plain number everywhere else */
+function axNum(which, raw){
+  const s=(raw||'').trim();
+  if(!s) return null;
+  if(which==='x'){ const t=hmsStrToSecs(s); if(t!==null) return t; }
+  const n=parseFloat(s);
+  return isNaN(n)?null:n;
+}
+function axText(which, v){
+  if(v===null||v===undefined||!Number.isFinite(v)) return '';
+  return which==='x' ? secsToHMS(v) : String(v);
+}
+
+function applyAxis(which){
+  const c=CH[ACT]; if(!c) return;
+  const sc=c.options.scales?.[which]; if(!sc) return;
+  const p=AX_PREFIX[which];
+  const mn=axNum(which,document.getElementById(p+'Min').value);
+  const mx=axNum(which,document.getElementById(p+'Max').value);
+  const st=axNum(which,document.getElementById(p+'Step').value);
+
+  if(mn!==null&&mx!==null&&mn>=mx){ alert('Minimum must be below Maximum.'); return; }
+
+  if(mn===null) delete sc.min; else sc.min=mn;
+  if(mx===null) delete sc.max; else sc.max=mx;
+  if(!sc.ticks) sc.ticks={};
+
+  if(st===null||st<=0){
+    delete sc.ticks.stepSize;
+    sc.ticks.autoSkip=true;
+    if(which==='x') sc.ticks.maxTicksLimit=10; else delete sc.ticks.maxTicksLimit;
+  } else {
+    /* A step far too fine for the range would generate thousands of ticks
+       and lock the page, so refuse it instead of drawing it. */
+    const lo = mn!==null?mn:c.scales[which]?.min;
+    const hi = mx!==null?mx:c.scales[which]?.max;
+    const n  = (Number.isFinite(lo)&&Number.isFinite(hi)) ? Math.abs(hi-lo)/st : 0;
+    if(n>500){ alert(`A major unit that small needs about ${Math.round(n)} ticks. Use a larger value.`); return; }
+    sc.ticks.stepSize=st;
+    sc.ticks.autoSkip=false;
+    delete sc.ticks.maxTicksLimit;
+  }
+  c.update();
+}
+
+function resetAxis(which){
+  const p=AX_PREFIX[which];
+  ['Min','Max','Step'].forEach(k=>{ const el=document.getElementById(p+k); if(el) el.value=''; });
+  applyAxis(which);
+}
+
+/* Fill the nine fields from the chart the drawer is showing */
+function loadAxisScale(c){
+  Object.entries(AX_PREFIX).forEach(([which,p])=>{
+    const sc=c.options.scales?.[which], has=!!sc;
+    const box=document.getElementById(p+'Box');
+    if(box){ box.style.opacity=has?'':'0.45'; }
+    const vals={Min:has?sc.min:null, Max:has?sc.max:null, Step:has?sc.ticks?.stepSize:null};
+    ['Min','Max','Step'].forEach(k=>{
+      const el=document.getElementById(p+k); if(!el) return;
+      el.disabled=!has;
+      el.value=axText(which,vals[k]);
+    });
+  });
+}
+
 function applyLabels(){
   const c=CH[ACT];if(!c) return;
   const L=t=>t?{display:true,text:t,color:'#64748b',font:{size:9,family:"'JetBrains Mono'"}}:{display:false};
@@ -2506,7 +3172,94 @@ function show(name){
 }
 function rz(id){try{CH[id]?.resetZoom();}catch(e){}}
 function resetAll(){Object.values(CH).forEach(c=>{try{c.resetZoom();}catch(e){}});}
-function exp(id){const cvs=document.getElementById(id);if(!cvs) return;const a=document.createElement('a');a.download=`chart_${id}.png`;a.href=cvs.toDataURL('image/png');a.click();}
+/* ------------------------------------------------------------
+   PNG export
+
+   Every chart exports at the same fixed size regardless of window width or
+   card height, so a deck or report gets a consistent set of images. The
+   chart is re-rendered off-screen at EXPORT_W × EXPORT_H logical pixels and
+   rasterised at EXPORT_SCALE×, then composited onto white — Chart.js
+   canvases are transparent, which is why the earlier export vanished
+   against a dark background.
+
+   The logical size is deliberately modest: text is specified in pixels, so
+   a smaller logical canvas makes labels larger relative to the plot, close
+   to the proportions of the Excel report. EXPORT_SCALE then supplies the
+   resolution.
+------------------------------------------------------------ */
+const EXPORT_W = 900, EXPORT_H = 660, EXPORT_SCALE = 3;   /* → 2700 × 1980 px */
+
+function exp(id){
+  const cvs=document.getElementById(id); if(!cvs) return;
+  const name=exportName(cvs,id);
+  const src=CH[id];
+  if(!src) return downloadCanvas(cvs,name);      /* not a Chart.js canvas */
+
+  const holder=document.createElement('div');
+  holder.style.cssText=`position:fixed;left:-20000px;top:0;width:${EXPORT_W}px;height:${EXPORT_H}px`;
+  const cv=document.createElement('canvas');
+  cv.width=EXPORT_W; cv.height=EXPORT_H;
+  cv.style.width=EXPORT_W+'px'; cv.style.height=EXPORT_H+'px';
+  holder.appendChild(cv);
+  document.body.appendChild(holder);
+
+  let tmp=null;
+  try{
+    tmp=new Chart(cv,{
+      type: src.config.type,
+      data: { datasets: src.data.datasets.map(d=>Object.assign({},d)) },
+      options: exportOptions(src)
+    });
+    tmp.update('none');
+    downloadCanvas(tmp.canvas,name);
+  } catch(err){
+    console.error('Export failed, falling back to the on-screen chart',err);
+    downloadCanvas(cvs,name);
+  } finally {
+    try{ tmp?.destroy(); }catch(e){}
+    holder.remove();
+  }
+}
+
+/* A copy of the chart's options pinned to the export geometry. Nested
+   objects are shared by reference, except the annotations — the clamp
+   plugin rewrites their offsets to fit, and that must not move the
+   labels on the live chart. */
+function exportOptions(src){
+  const o=Object.assign({},src.config.options,{
+    responsive:false, maintainAspectRatio:false, animation:false,
+    devicePixelRatio:EXPORT_SCALE
+  });
+  const anns=o.plugins?.annotation?.annotations;
+  if(anns){
+    o.plugins=Object.assign({},o.plugins);
+    o.plugins.annotation=Object.assign({},o.plugins.annotation,{
+      annotations:Object.fromEntries(
+        Object.entries(anns).map(([k,v])=>[k,Object.assign({},v)]))
+    });
+  }
+  return o;
+}
+
+/* Composite onto white and save */
+function downloadCanvas(cvs,name){
+  const out=document.createElement('canvas');
+  out.width=cvs.width; out.height=cvs.height;
+  const ctx=out.getContext('2d');
+  ctx.fillStyle='#ffffff';
+  ctx.fillRect(0,0,out.width,out.height);
+  ctx.drawImage(cvs,0,0);
+  const a=document.createElement('a');
+  a.download=`${name}.png`;
+  a.href=out.toDataURL('image/png');
+  a.click();
+}
+
+/* File name from the card title rather than the canvas id */
+function exportName(cvs,id){
+  const title=cvs.closest('.cc')?.querySelector('.cct')?.textContent||id;
+  return title.trim().replace(/[^\w\-]+/g,'_').replace(/^_+|_+$/g,'').substring(0,60)||id;
+}
 function exportView(){const v=document.querySelector('.view.active');if(!v) return;const c=v.querySelector('canvas');if(c) exp(c.id);}
 
 /* ============================================================
@@ -2515,17 +3268,22 @@ function exportView(){const v=document.querySelector('.view.active');if(!v) retu
 function openAnnotate(id, prefill){
   const c=CH[id];if(!c) return;
   ANN_ACT=id;ANN_PICK=null;
-  if(!c.options.plugins.annotation) c.options.plugins.annotation={annotations:{}};
+  annStore(c);
   const titleEl=document.getElementById(id)?.closest('.cc')?.querySelector('.cct');
   document.getElementById('annTitle').textContent=`🏷 Annotate — ${titleEl?.textContent||id}`;
-  const axSel=document.getElementById('annTAxis');
-  axSel.innerHTML='';axSel.add(new Option('Left Y','y'));
-  if(c.options.scales?.y1) axSel.add(new Option('Right Y','y1'));
+  /* Both axis pickers list whatever scales this chart actually has */
+  ['annTAxis','annMAxis'].forEach(sid=>{
+    const s=document.getElementById(sid);if(!s) return;
+    s.innerHTML='';s.add(new Option('Left Y','y'));
+    if(c.options.scales?.y1) s.add(new Option('Right Y','y1'));
+  });
   document.getElementById('annModal').classList.add('open');
   annTab('marker');
   document.getElementById('annMTime').value=prefill&&prefill.x!=null?secsToHMS(prefill.x):'';
   document.getElementById('annMVal').value=prefill&&prefill.y!=null?prefill.y:'';
   document.getElementById('annMLabel').value=prefill?.label||'';
+  if(prefill?.axis) document.getElementById('annMAxis').value=prefill.axis;
+  if(prefill?.color) document.getElementById('annMColor').value=prefill.color;
   annRenderList(id);
 }
 function closeAnnotate(){document.getElementById('annModal').classList.remove('open');ANN_PICK=null;}
@@ -2541,14 +3299,44 @@ function annAddMarker(){
   const v=parseFloat(document.getElementById('annMVal').value);
   const lbl=document.getElementById('annMLabel').value.trim();
   const col=document.getElementById('annMColor').value;
-  if(t===null||isNaN(v)||!lbl){alert('Enter a valid time (HH:MM:SS), value, and label.');return;}
-  if(!c.options.plugins.annotation) c.options.plugins.annotation={annotations:{}};
-  const key=`m_${Date.now()}`;
-  c.options.plugins.annotation.annotations[key]={
-    type:'label',xValue:t,yValue:v,backgroundColor:col+'e0',borderColor:col,borderWidth:1,color:'#fff',
-    content:[lbl],font:{size:9,family:"'JetBrains Mono'"},padding:{top:2,bottom:2,left:5,right:5},borderRadius:4,
-    clip:false,xAdjust:0,yAdjust:0
+  const ax=document.getElementById('annMAxis').value||'y';
+  if(t===null){alert('Enter a valid time — HH:MM:SS, MM:SS, or seconds.');return;}
+  if(isNaN(v)){alert('Enter a numeric value, or use "Pick point on chart".');return;}
+  if(!lbl){alert('Enter a label for the marker.');return;}
+  annStore(c);
+  const anns=c.options.plugins.annotation.annotations;
+  const id=Date.now();
+
+  /* Anchor dot sits exactly on the marked point … */
+  anns[`mp_${id}`]={
+    type:'point',xValue:t,yValue:v,yScaleID:ax,radius:3.5,drawTime:'afterDraw',
+    backgroundColor:col,borderColor:'#fff',borderWidth:1.5
   };
+  /* … and the label floats above it, joined by a callout leader line,
+     so the text never covers the trace it is pointing at. */
+  anns[`m_${id}`]={
+    type:'label',xValue:t,yValue:v,yScaleID:ax,drawTime:'afterDraw',
+    /* Plain coloured text — no fill, no box. borderColor is transparent
+       rather than borderWidth:0 on purpose: a zero border makes the plugin
+       add a separator stroke along the label edge, which would read as an
+       underline. The leader line has its own colour and is unaffected. */
+    backgroundColor:'transparent',borderColor:'transparent',borderWidth:1,
+    color:col,
+    content:[lbl],font:{size:10,family:"'JetBrains Mono'",weight:'bold'},
+    padding:{top:2,bottom:2,left:4,right:4},
+    clip:false,xAdjust:0,yAdjust:-30,
+    /* One solid leader line. margin:0 suppresses the plugin's extra
+       separator stroke along the label edge, borderDash:[] keeps it solid. */
+    callout:{display:true,borderColor:col,borderWidth:1,borderDash:[],
+             margin:0,side:6,start:'50%',position:'auto'}
+  };
+  /* Sit above the point, or below it when the point is close to the top,
+     then clamp so the box cannot hang off the plot area. */
+  const lab=anns[`m_${id}`];
+  const p=annAnchorPx(c,lab);
+  lab.yAdjust=(p.y-annLabelBounds(c).top>40)?-30:30;
+  annClampLabel(c,lab);
+
   c.update();annRenderList(ANN_ACT);document.getElementById('annMLabel').value='';
 }
 function annAddThreshold(){
@@ -2558,7 +3346,7 @@ function annAddThreshold(){
   const lbl=document.getElementById('annTLabel').value.trim()||`${v}`;
   const col=document.getElementById('annTColor').value;
   if(isNaN(v)){alert('Enter a threshold value.');return;}
-  if(!c.options.plugins.annotation) c.options.plugins.annotation={annotations:{}};
+  annStore(c);
   c.options.plugins.annotation.annotations[`t_${Date.now()}`]={
     type:'line',yScaleID:axis,yMin:v,yMax:v,borderColor:col,borderWidth:1.5,borderDash:[6,4],
     label:{display:true,content:lbl,color:col,font:{size:9,family:"'JetBrains Mono'"},position:'end'}
@@ -2572,29 +3360,86 @@ function annAddRegion(){
   const lbl=document.getElementById('annRLabel').value.trim()||'Region';
   const col=document.getElementById('annRColor').value;
   if(from===null||to===null||from>=to){alert('Enter valid From/To times (From must be before To).');return;}
-  if(!c.options.plugins.annotation) c.options.plugins.annotation={annotations:{}};
+  annStore(c);
   c.options.plugins.annotation.annotations[`r_${Date.now()}`]={
     type:'box',xMin:from,xMax:to,backgroundColor:col+'26',borderColor:col,borderWidth:1,
     label:{display:true,content:lbl,color:col,font:{size:9,family:"'JetBrains Mono'"},position:'start'}
   };
   c.update();annRenderList(ANN_ACT);document.getElementById('annRLabel').value='';
 }
+/* Arm "click a point on the chart". The click snaps to the nearest real
+   sample of the nearest series — picking raw pixel coordinates gave
+   values that sat slightly off the trace and were awkward to label. */
 function annPickPoint(){
   const c=CH[ANN_ACT];if(!c) return;
   document.getElementById('annModal').classList.remove('open');
-  ANN_PICK=evt=>{
-    const pos=Chart.helpers.getRelativePosition(evt,c);
-    const x=c.scales.x.getValueForPixel(pos.x),y=c.scales.y.getValueForPixel(pos.y);
-    document.getElementById('annMTime').value=secsToHMS(x);
-    document.getElementById('annMVal').value=Math.round(y*1000)/1000;
-    document.getElementById('annModal').classList.add('open');
-    ANN_PICK=null;
+  annPickHint(true);
+  c.canvas.style.cursor='crosshair';
+
+  /* Armed on the next tick so the click that pressed this button does not
+     immediately count as the pick (or as a cancel). */
+  const pick=evt=>{
+    const hit=annNearestPoint(c,evt);
+    if(hit){
+      document.getElementById('annMTime').value=secsToHMS(hit.x);
+      document.getElementById('annMVal').value=Math.round(hit.y*1000)/1000;
+      document.getElementById('annMAxis').value=hit.axis;
+      document.getElementById('annMColor').value=hit.color;
+      const lb=document.getElementById('annMLabel');
+      if(!lb.value.trim()) lb.value=`${hit.series}, ${Math.round(hit.y*100)/100}`;
+    }
+    annPickDone(c);
   };
+  setTimeout(()=>{ANN_PICK=pick;},0);
+}
+
+/* Nearest sample to the click, searched across every visible dataset */
+function annNearestPoint(c,evt){
+  const pos=Chart.helpers.getRelativePosition(evt,c);
+  let best=null;
+  c.data.datasets.forEach((ds,di)=>{
+    if(!c.isDatasetVisible(di)) return;
+    const ys=c.scales[ds.yAxisID||'y']||c.scales.y;
+    const meta=c.getDatasetMeta(di);
+    for(let i=0;i<meta.data.length;i++){
+      const el=meta.data[i];
+      const d=Math.hypot(el.x-pos.x,el.y-pos.y);
+      if(!best||d<best.d){
+        const pt=ds.data[i];
+        best={d,x:pt.x,y:pt.y,axis:ys.id||'y',series:ds.label,
+              color:(typeof ds.borderColor==='string'&&ds.borderColor.startsWith('#'))?ds.borderColor.substring(0,7):'#0f52ba'};
+      }
+    }
+  });
+  return best;
+}
+
+function annPickDone(c){
+  ANN_PICK=null;
+  annPickHint(false);
+  if(c) c.canvas.style.cursor='';
+  document.getElementById('annModal').classList.add('open');
+}
+
+/* Small banner while picking is armed, so the hidden modal is never a dead end */
+function annPickHint(on){
+  let h=document.getElementById('annPickHint');
+  if(on){
+    if(!h){
+      h=document.createElement('div');h.id='annPickHint';
+      h.style.cssText='position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9999;'+
+        'background:#0f52ba;color:#fff;font:11px/1.4 var(--mono),monospace;padding:7px 14px;'+
+        'border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none';
+      document.body.appendChild(h);
+    }
+    h.textContent='🖱 Click a point on the chart — Esc to cancel';
+  } else if(h) h.remove();
 }
 function annRenderList(id){
   const c=CH[id],cont=document.getElementById('annList');if(!c||!cont) return;
   const anns=c.options.plugins.annotation?.annotations||{};
-  const keys=Object.keys(anns);
+  /* mp_* are the anchor dots owned by their m_* label — not listed separately */
+  const keys=Object.keys(anns).filter(k=>!k.startsWith('mp_'));
   if(!keys.length){cont.innerHTML='<div style="font-size:10px;color:var(--faint);padding:6px 0">No annotations yet.</div>';return;}
   cont.innerHTML=keys.map(k=>{
     const a=anns[k];
@@ -2605,7 +3450,10 @@ function annRenderList(id){
 }
 function annRemove(id,key){
   const c=CH[id];if(!c) return;
-  delete c.options.plugins.annotation.annotations[key];
+  const anns=c.options.plugins.annotation.annotations;
+  delete anns[key];
+  /* A marker label owns its anchor dot — remove both together */
+  if(key.startsWith('m_')) delete anns['mp_'+key.slice(2)];
   c.update();annRenderList(id);
 }
 function annClearAll(){
@@ -2620,53 +3468,120 @@ document.addEventListener('contextmenu',e=>{
   const cvs=e.target.closest('canvas');if(!cvs) return;
   const c=CH[cvs.id];if(!c) return;
   e.preventDefault();
-  const pts=c.getElementsAtEventForMode(e,'nearest',{intersect:true},false);if(!pts.length) return;
-  const ds=c.data.datasets[pts[0].datasetIndex],pt=ds.data[pts[0].index];
-  openAnnotate(cvs.id,{x:pt.x,y:pt.y,label:`${ds.label}: ${pt.y}`});
+  /* Nearest sample, not an exact hit — these traces are drawn with
+     pointRadius 0, so requiring an intersection made right-click useless. */
+  const hit=annNearestPoint(c,e);if(!hit) return;
+  openAnnotate(cvs.id,{x:hit.x,y:hit.y,axis:hit.axis,color:hit.color,
+    label:`${hit.series}, ${Math.round(hit.y*100)/100}`});
 });
-/* Click-to-pick a point for the Marker tab (armed by annPickPoint) */
+/* Click-to-pick a point for the Marker tab (armed by annPickPoint).
+   A click anywhere else cancels and brings the modal back, so picking
+   can never strand the user with a hidden dialog. */
 document.addEventListener('click',e=>{
   if(!ANN_PICK) return;
-  const cvs=e.target.closest('canvas');if(!cvs||cvs.id!==ANN_ACT) return;
-  ANN_PICK(e);
+  const cvs=e.target.closest('canvas');
+  if(cvs&&cvs.id===ANN_ACT) ANN_PICK(e);
+  else annPickDone(CH[ANN_ACT]);
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&ANN_PICK) annPickDone(CH[ANN_ACT]);
 });
 
 /* Drag a marker label to reposition it — chartjs-plugin-annotation has no
    built-in drag, so this hit-tests label annotations by their rendered
    pixel position and moves them via xAdjust/yAdjust (which is also what
    the label's `callout` connector line is drawn relative to). */
+/* Measured box of a marker label: centre pixel plus real text extent.
+   The old code assumed every label was 110×32px, so short labels were
+   grabbed from empty space and long ones could not be grabbed at all. */
+function annLabelBox(c,a){
+  const lines=Array.isArray(a.content)?a.content:[String(a.content??'')];
+  const fs=a.font?.size||9, fam=a.font?.family||"'JetBrains Mono'";
+  const ctx=c.ctx;
+  ctx.save();
+  ctx.font=`${a.font?.weight||'bold'} ${fs}px ${fam}`;
+  const tw=lines.length?Math.max(...lines.map(l=>ctx.measureText(String(l)).width)):0;
+  ctx.restore();
+  const p=a.padding||{}, bw=a.borderWidth||0;
+  const ys=c.scales[a.yScaleID]||c.scales.y;
+  return {
+    cx: c.scales.x.getPixelForValue(a.xValue)+(a.xAdjust||0),
+    cy: ys.getPixelForValue(a.yValue)+(a.yAdjust||0),
+    w:  tw+(p.left||0)+(p.right||0)+2*bw,
+    h:  lines.length*fs*1.2+(p.top||0)+(p.bottom||0)+2*bw
+  };
+}
+
+/* Anchor pixel of a marker annotation, on its own y scale */
+function annAnchorPx(c,a){
+  const ys=c.scales[a.yScaleID]||c.scales.y;
+  return {x:c.scales.x.getPixelForValue(a.xValue), y:ys?ys.getPixelForValue(a.yValue):0};
+}
+
+/* Nudge xAdjust/yAdjust so the whole label box stays inside the plot area.
+   Called on every layout and after every drag, so resizing the window or
+   switching views can never leave a label hanging off the canvas. */
+function annClampLabel(c,a){
+  const ca=c.chartArea;
+  if(!ca||!c.scales?.x||!(ca.right>ca.left)||!(ca.bottom>ca.top)) return;
+  const b=annLabelBox(c,a), p=annAnchorPx(c,a), m=4;
+  /* A scale that is not ready yet yields NaN — never write that back */
+  if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(b.w)||!Number.isFinite(b.h)) return;
+  const R=annLabelBounds(c);
+  const halfW=b.w/2+m, halfH=b.h/2+m;
+  const midX=(R.left+R.right)/2, midY=(R.top+R.bottom)/2;
+  /* If the box is wider or taller than the region, centre it instead */
+  const cx=(halfW*2>R.right-R.left)?midX:Math.min(Math.max(b.cx,R.left+halfW),R.right-halfW);
+  const cy=(halfH*2>R.bottom-R.top)?midY:Math.min(Math.max(b.cy,R.top+halfH),R.bottom-halfH);
+  a.xAdjust=cx-p.x;
+  a.yAdjust=cy-p.y;
+}
+
+/* Topmost marker label under the cursor, or null */
+function annLabelAt(c,e){
+  const anns=c.options.plugins?.annotation?.annotations||{};
+  const pos=Chart.helpers.getRelativePosition(e,c);
+  const keys=Object.keys(anns).filter(k=>k.startsWith('m_')&&anns[k].type==='label');
+  for(let i=keys.length-1;i>=0;i--){          /* newest first = drawn on top */
+    const a=anns[keys[i]], b=annLabelBox(c,a);
+    if(Math.abs(pos.x-b.cx)<=b.w/2+3&&Math.abs(pos.y-b.cy)<=b.h/2+3) return {ann:a,pos};
+  }
+  return null;
+}
+
+/* Capture phase, so grabbing a marker label beats the zoom plugin's
+   drag-to-zoom, which listens on the canvas itself. */
 document.addEventListener('mousedown',e=>{
   if(ANN_PICK) return;
-  const cvs=e.target.closest('canvas');if(!cvs) return;
-  const c=CH[cvs.id];if(!c||!c.options.plugins.annotation) return;
-  const anns=c.options.plugins.annotation.annotations||{};
-  const pos=Chart.helpers.getRelativePosition(e,c);
-  for(const k in anns){
-    const a=anns[k];if(a.type!=='label'||!k.startsWith('m_')) continue;
-    const cx=c.scales.x.getPixelForValue(a.xValue)+(a.xAdjust||0);
-    const cy=c.scales.y.getPixelForValue(a.yValue)+(a.yAdjust||0);
-    if(Math.abs(pos.x-cx)<55&&Math.abs(pos.y-cy)<16){
-      DRAG_ANN={chart:c,ann:a,startX:pos.x,startY:pos.y,baseX:a.xAdjust||0,baseY:a.yAdjust||0};
-      e.preventDefault();
-      cvs.style.cursor='grabbing';
-      break;
-    }
-  }
-});
+  const cvs=e.target.closest?.('canvas');if(!cvs) return;
+  const c=CH[cvs.id];if(!c) return;
+  const hit=annLabelAt(c,e);if(!hit) return;
+  DRAG_ANN={chart:c,ann:hit.ann,startX:hit.pos.x,startY:hit.pos.y,
+            baseX:hit.ann.xAdjust||0,baseY:hit.ann.yAdjust||0};
+  e.preventDefault();
+  e.stopPropagation();
+  cvs.style.cursor='grabbing';
+},true);
+
 document.addEventListener('mousemove',e=>{
-  if(!DRAG_ANN) return;
+  if(!DRAG_ANN){
+    /* Hover feedback so it is obvious a label can be moved */
+    const cvs=e.target.closest?.('canvas');
+    if(cvs&&CH[cvs.id]&&!ANN_PICK){
+      const c=CH[cvs.id];
+      if(Object.keys(c.options.plugins?.annotation?.annotations||{}).some(k=>k.startsWith('m_')))
+        cvs.style.cursor=annLabelAt(c,e)?'grab':'';
+    }
+    return;
+  }
   const {chart,ann,startX,startY,baseX,baseY}=DRAG_ANN;
   const pos=Chart.helpers.getRelativePosition(e,chart);
-  const margin=20;
-  const anchorX=chart.scales.x.getPixelForValue(ann.xValue);
-  const anchorY=chart.scales.y.getPixelForValue(ann.yValue);
-  let nx=baseX+(pos.x-startX), ny=baseY+(pos.y-startY);
-  nx=Math.max(margin-anchorX,Math.min(chart.width-margin-anchorX,nx));
-  ny=Math.max(margin-anchorY,Math.min(chart.height-margin-anchorY,ny));
-  ann.xAdjust=nx;
-  ann.yAdjust=ny;
+  ann.xAdjust=baseX+(pos.x-startX);
+  ann.yAdjust=baseY+(pos.y-startY);
+  annClampLabel(chart,ann);      /* box stays inside the plot area */
   chart.update('none');
 });
+
 document.addEventListener('mouseup',()=>{
   if(DRAG_ANN){DRAG_ANN.chart.canvas.style.cursor='';DRAG_ANN=null;}
 });
