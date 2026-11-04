@@ -1663,6 +1663,41 @@ function stripGroupPrefix(rows) {
   });
 }
 
+/* ------------------------------------------------------------
+   Cycle Time ordering
+
+   Finds the cycle-time header however the export spells it
+   ("Cycle Time", "cycle.time", "Cycle_Time", "CycleTime"…), renames it to
+   "Cycle Time" (the name every view uses) and sorts the rows by it,
+   smallest first. Rows with a blank or unreadable cycle time keep their
+   order and go to the end. Files without the column are left as they are.
+------------------------------------------------------------ */
+const CYCLE_TIME_HDR = /^\s*cycle[\s._-]*time\b/i;
+
+function sortByCycleTime(rows) {
+  if (!rows.length) return rows;
+  const keys = Object.keys(rows[0]);
+  const col  = keys.find(k => k === 'Cycle Time') || keys.find(k => CYCLE_TIME_HDR.test(k));
+  if (!col) return rows;
+
+  if (col !== 'Cycle Time') {
+    rows = rows.map(r => {
+      const o = {};
+      for (const k of keys) o[k === col ? 'Cycle Time' : k] = r[k];
+      return o;
+    });
+    console.log(`Using "${col}" as Cycle Time`);
+  }
+
+  const secs = r => timeToSecs(r['Cycle Time']);
+  const sorted = rows
+    .map((r, i) => ({ r, i, s: secs(r) }))
+    .sort((a, b) => (a.s === null) - (b.s === null) || (a.s ?? 0) - (b.s ?? 0) || a.i - b.i)
+    .map(x => x.r);
+  console.log('Rows sorted by Cycle Time (ascending)');
+  return sorted;
+}
+
 function loadFile(file) {
   if (!file) return;
   sp.style.display = 'block';
@@ -1699,6 +1734,10 @@ function loadFile(file) {
          (e.g. "GENERAL.Battery Current(Amp)"). Read them, but drop the
          prefix everywhere so charts / tables / pickers show clean names. */
       ROWS = stripGroupPrefix(ROWS);
+
+      /* Always order the rows by Cycle Time, smallest → largest
+         (00:00:00 … 05:00:00), whatever order the export wrote them in. */
+      ROWS = sortByCycleTime(ROWS);
 
       H = Object.keys(ROWS[0]);
       console.log(`Loaded: ${ROWS.length} rows × ${H.length} cols`);
