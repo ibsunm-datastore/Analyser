@@ -3275,7 +3275,7 @@ function loadSeries(id){
         </select></div>
       <div class="dr-row"><label>Show On</label>
         <select class="dr-sel" id="dl_freq_${i}" onchange="udS(${i},'dlfreq',this.value)">
-          <option value="all">All Points</option><option value="extrema">Peaks & Troughs Only</option>
+          <option value="all">All Points (max 60 on long logs)</option><option value="extrema">Peaks & Troughs Only</option>
         </select></div>
       <div class="dr-row"><label>Label Format</label>
         <select class="dr-sel" id="dl_fmt_${i}" onchange="udS(${i},'dlfmt',this.value)">
@@ -3310,6 +3310,7 @@ function udS(i,t,v){
   if(t==='label'){
     ds.label=v;
     const n=head?.querySelector('.sc-name'); if(n){ n.textContent=v; n.title=v; }
+    lazyUpdate(c); return;
   }
   else if(t==='col'){
     ds.borderColor=v; ds.backgroundColor=v+'22';
@@ -3353,16 +3354,49 @@ function dlFmt(fmt){
   if(fmt==='pct') return v=>typeof v==='number'?v.toFixed(1)+'%':v;
   return v=>v;
 }
-/* Data-label display filter: 'all' points, or local peaks/troughs only */
+/* Data-label display filter: 'all' points, or local peaks/troughs only.
+   A label is a drawn box, so a series is capped at DL_MAX labels: a log has
+   thousands of points per line (60k+ on long ones) and labelling every one
+   froze and then crashed the tab. Short series still label every point.
+   - 'all'     : every point, or DL_MAX evenly spread (always incl. the last)
+   - 'extrema' : real peaks/troughs — a flat run no longer counts as one
+                 (a steady 40 A made every point a "peak") — thinned to DL_MAX */
+const DL_MAX = 60;
+function dlPick(data, freq){
+  const n = data.length, out = new Set();
+  if (freq === 'extrema') {
+    const ext = [];
+    for (let i = 1; i < n - 1; i++) {
+      const y = data[i]?.y, py = data[i-1]?.y, ny = data[i+1]?.y;
+      if (y == null || py == null || ny == null) continue;
+      if ((y >= py && y >= ny && (y > py || y > ny)) || (y <= py && y <= ny && (y < py || y < ny))) ext.push(i);
+    }
+    const step = Math.max(1, Math.ceil(ext.length / DL_MAX));
+    for (let k = 0; k < ext.length; k += step) out.add(ext[k]);
+  } else {
+    const step = Math.max(1, Math.ceil(n / DL_MAX));
+    for (let i = 0; i < n; i += step) out.add(i);
+    if (n) out.add(n - 1);
+  }
+  return out;
+}
 function mkDLDisplay(freq){
-  if(freq!=='extrema') return true;
-  return (ctx)=>{
-    const data=ctx.dataset.data,i=ctx.dataIndex;
-    if(i===0||i===data.length-1) return false;
-    const y=data[i]?.y,py=data[i-1]?.y,ny=data[i+1]?.y;
-    if(y==null||py==null||ny==null) return false;
-    return (y>=py&&y>=ny)||(y<=py&&y<=ny);
+  if (freq !== 'extrema' && freq !== 'all') return true;
+  return (ctx) => {
+    const ds = ctx.dataset, data = ds.data;
+    if (freq === 'all' && data.length <= DL_MAX) return true;
+    const key = freq + ':' + data.length;
+    if (!ds.$dlPick || ds.$dlPick.key !== key) ds.$dlPick = { key, set: dlPick(data, freq) };
+    return ds.$dlPick.set.has(ctx.dataIndex);
   };
+}
+
+/* Typing a name or axis label: redraw once the typing pauses, not on every
+   key (a 13-series × 60k-point chart takes ~2 s per redraw) */
+const _lazyT = new WeakMap();
+function lazyUpdate(c, ms){
+  clearTimeout(_lazyT.get(c));
+  _lazyT.set(c, setTimeout(() => { try { c.update(); } catch (e) {} }, ms == null ? 300 : ms));
 }
 function applyType(v){
   const c=CH[ACT];if(!c) return;
@@ -3584,7 +3618,7 @@ function applyLabels(){
   c.options.scales.x.title=L(document.getElementById('drX').value);
   c.options.scales.y.title=L(document.getElementById('drY').value);
   if(c.options.scales.y1) c.options.scales.y1.title=L(document.getElementById('drY1').value);
-  c.update();
+  lazyUpdate(c);
 }
 
 /* ============================================================
@@ -4367,6 +4401,8 @@ document.addEventListener('mouseup',()=>{
       vmin: col('Min Voltage(Volt)'), vmax: col('Max Voltage(Volt)'),
       tmin: col('Min Temperature(Deg C)'), tmax: col('Max Temperature(Deg C)'),
       mos: col('MOSFET Body Temperature(Deg C)'), soh: col('State Of Health'), st: col('State(No)'),
+      /* the BMS's live limits: the most current it allows out (discharge) and back in (regen) */
+      dlim: col('Dischrge Current Request(Amp)', 'Discharge Current Request(Amp)'), rlim: col('Regen Current Request(Amp)'),
       cyc: col('Cycle Number(No)'), dock: col('Dock Identification'), date: col('Date(DDMMYY)')};
     if (C.ct < 0 || C.soc < 0) throw new Error(fname + ': not an Analysed BMS file (no Cycle Time / SOC column)');
     var faultCols = []; H.forEach(function(h, j){ if (/^FAULT\d+\./.test(h)) faultCols.push(j); });
@@ -4375,18 +4411,19 @@ document.addEventListener('mouseup',()=>{
     function num(r, j){ if (j < 0) return null; var v = r[j]; if (v == null || v === '') return null; v = +v; return isFinite(v) ? v : null; }
     var S = {name: fname, bp: fname.split(/[-\s]/)[0], n: rows.length, pts: {}, faults: [],
              H: H, rows: rows, rIdx: rIdx, sh: sh, ctCol: C.ct};
-    ['soc', 'cur', 'pv', 'ah', 'spread', 'tmax'].forEach(function(k){ S.pts[k] = []; });
+    ['soc', 'cur', 'dlim', 'rlim', 'pv', 'ah', 'spread', 'tmax'].forEach(function(k){ S.pts[k] = []; });
     var acc = {}; function upd(k, v){ if (v == null) return; var a = acc[k] || (acc[k] = {min: v, max: v, sum: 0, n: 0, first: v, last: v});
       if (v < a.min) a.min = v; if (v > a.max) a.max = v; a.sum += v; a.n++; a.last = v; }
     var states = {}, ctMax = 0;
     rows.forEach(function(r){
       var x = ctSecs(r[C.ct]); if (x != null && x > ctMax) ctMax = x;
       var v = {soc: num(r, C.soc), cur: num(r, C.cur), pv: num(r, C.pv), ah: num(r, C.ah), kwh: num(r, C.kwh),
-        vmin: num(r, C.vmin), vmax: num(r, C.vmax), tmin: num(r, C.tmin), tmax: num(r, C.tmax), mos: num(r, C.mos), soh: num(r, C.soh)};
+        vmin: num(r, C.vmin), vmax: num(r, C.vmax), tmin: num(r, C.tmin), tmax: num(r, C.tmax), mos: num(r, C.mos), soh: num(r, C.soh),
+        dlim: num(r, C.dlim), rlim: num(r, C.rlim)};
       v.spread = v.vmin != null && v.vmax != null ? Math.round((v.vmax - v.vmin) * 1000) : null;
       v.acur = v.cur != null ? Math.abs(v.cur) : null;
       for (var k in v) upd(k, v[k]);
-      if (x != null) ['soc', 'cur', 'pv', 'ah', 'spread', 'tmax'].forEach(function(k){ if (v[k] != null) S.pts[k].push({x: x, y: v[k]}); });
+      if (x != null) ['soc', 'cur', 'dlim', 'rlim', 'pv', 'ah', 'spread', 'tmax'].forEach(function(k){ if (v[k] != null) S.pts[k].push({x: x, y: v[k]}); });
       if (C.st >= 0 && r[C.st]) states[r[C.st]] = 1;
     });
     faultCols.forEach(function(j){
@@ -4445,6 +4482,12 @@ document.addEventListener('mouseup',()=>{
       ['Ah at end', function(S){ var a = A(S, 'ah'); return [f(a.max, 2)]; }],
       ['kWh at end', function(S){ var a = A(S, 'kwh'); return [f(a.max, 3)]; }],
       ['Pack voltage min / max (V)', function(S){ var a = A(S, 'pv'); return [f(a.min) + ' / ' + f(a.max)]; }],
+      ['grp', 'Battery current &amp; limits'],
+      ['Battery current min / max (A)', function(S){ var a = A(S, 'cur'); return [f(a.min, 1) + ' / ' + f(a.max, 1)]; }],
+      ['Discharge current limit min / max (A)', function(S){ var a = A(S, 'dlim'); return [a.n ? f(a.min, 1) + ' / ' + f(a.max, 1) : '—']; }],
+      ['Average discharge current limit (A)', function(S){ var a = A(S, 'dlim'); return [a.n ? f(a.sum / a.n, 1) : '—', a.n ? a.sum / a.n : null]; }, 'min'],
+      ['Regen current limit min / max (A)', function(S){ var a = A(S, 'rlim'); return [a.n ? f(a.min, 1) + ' / ' + f(a.max, 1) : '—']; }],
+      ['Average regen current limit (A)', function(S){ var a = A(S, 'rlim'); return [a.n ? f(a.sum / a.n, 1) : '—', a.n ? a.sum / a.n : null]; }, 'min'],
       ['grp', 'Cells'],
       ['Lowest cell voltage (V)', function(S){ var a = A(S, 'vmin'); return [f(a.min, 3), a.min]; }, 'min'],
       ['Highest cell voltage (V)', function(S){ var a = A(S, 'vmax'); return [f(a.max, 3), a.max]; }, 'max'],
@@ -4478,6 +4521,7 @@ document.addEventListener('mouseup',()=>{
     /* charts */
     MB_CH.forEach(function(c){ try { c.destroy(); } catch(e) {} }); MB_CH = [];
     var defs = [['soc', 'State of charge', 'SOC (%)'], ['cur', 'Battery current', 'Current (A)'],
+                ['dlim', 'Discharge current limit', 'Current (A)'], ['rlim', 'Regen current limit', 'Current (A)'],
                 ['pv', 'Pack voltage', 'Voltage (V)'], ['ah', 'Ampere-hours', 'Ah'],
                 ['spread', 'Cell voltage spread (max − min)', 'mV'], ['tmax', 'Max cell temperature', '°C']];
     var box = $('mbCharts'); box.innerHTML = '';
