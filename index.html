@@ -845,7 +845,9 @@ body.sb-collapsed .ni .badge{position:absolute;top:3px;right:6px;font-size:9px;p
 /* full-screen card */
 .cc.cc-full{position:fixed;inset:16px;z-index:4000;box-shadow:0 30px 90px rgba(16,24,40,.35)}
 .cc.cc-full .cwrap{height:calc(100vh - 110px)!important}
-body.has-full::after{content:'';position:fixed;inset:0;background:rgba(11,23,48,.55);z-index:3999}
+#fullBackdrop{position:fixed;inset:0;background:rgba(11,23,48,.55);z-index:3999;cursor:zoom-out}
+body:not(.has-full) #fullBackdrop{display:none}
+body.has-full #drawer{z-index:4100}            /* Settings opens on top of a full-screen chart */
 
 /* TABLE CONTROLS */
 .tbl-ctrl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;box-shadow:var(--shadow-sm)}
@@ -4142,18 +4144,99 @@ document.addEventListener('mouseup',()=>{
     });
   })();
 
+  /* ---------- Y-axis drag zoom ----------
+     Press on the left or right Y axis and drag: up = zoom in, down = zoom
+     out, around the value where you pressed. Uses the zoom plugin's own
+     zoomScale(), so the chart's Reset zoom (↺) brings the axis back.
+     Double-click a Y axis to reset that chart. */
+  (function(){
+    var drag = null, raf = 0, pend = null;
+    function chartOf(e){
+      var cv = e.target; if (!cv || cv.tagName !== 'CANVAS' || !window.Chart || !Chart.getChart) return null;
+      return Chart.getChart(cv) || null;
+    }
+    function yAxisAt(c, e){
+      var r = c.canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      for (var id in c.scales) {
+        var s = c.scales[id];
+        if (s.axis === 'y' && s.options.display !== false && x >= s.left && x <= s.right && y >= s.top && y <= s.bottom) return s;
+      }
+      return null;
+    }
+    function apply(){
+      raf = 0; if (!pend) return;
+      var p = pend; pend = null;
+      try {
+        if (typeof p.c.zoomScale === 'function') p.c.zoomScale(p.id, {min: p.min, max: p.max}, 'none');
+        else { var o = p.c.options.scales[p.id]; o.min = p.min; o.max = p.max; p.c.update('none'); }
+      } catch (err) {}
+    }
+    document.addEventListener('mousedown', function(e){
+      if (e.button !== 0) return;
+      var c = chartOf(e); if (!c) return;
+      var s = yAxisAt(c, e); if (!s) return;
+      e.stopPropagation(); e.preventDefault();            /* not the plot's drag-to-zoom */
+      var r = c.canvas.getBoundingClientRect();
+      drag = {c: c, id: s.id, y0: e.clientY, min: s.min, max: s.max, at: s.getValueForPixel(e.clientY - r.top)};
+      document.body.style.cursor = 'ns-resize';
+    }, true);
+    document.addEventListener('mousemove', function(e){
+      if (drag) {
+        var f = Math.exp((e.clientY - drag.y0) / 140);    /* drag down > 1 = zoom out, up < 1 = zoom in */
+        pend = {c: drag.c, id: drag.id, min: drag.at - (drag.at - drag.min) * f, max: drag.at + (drag.max - drag.at) * f};
+        if (!raf) raf = requestAnimationFrame(apply);
+        e.stopPropagation();
+        return;
+      }
+      var c = chartOf(e); if (!c) return;
+      var on = !!yAxisAt(c, e);
+      if (on) { c.canvas.style.cursor = 'ns-resize'; c.canvas.title = 'Drag up to zoom in, down to zoom out · double-click to reset'; }
+      else if (c.canvas.style.cursor === 'ns-resize') { c.canvas.style.cursor = ''; c.canvas.title = ''; }
+    }, true);
+    document.addEventListener('mouseup', function(){
+      if (!drag) return;
+      drag = null; document.body.style.cursor = '';
+      if (pend && !raf) raf = requestAnimationFrame(apply);
+    }, true);
+    document.addEventListener('dblclick', function(e){
+      var c = chartOf(e); if (!c || !yAxisAt(c, e)) return;
+      e.stopPropagation(); e.preventDefault();
+      try { c.resetZoom(); } catch (err) {}
+    }, true);
+  })();
+
   /* ---------- keyboard shortcuts list ---------- */
   window.uiShowKeys = function(){ var m = $('kbModal'); if (m) m.classList.add('open'); };
 
   /* ---------- full-screen chart cards ---------- */
   var EXPAND = '<svg class="svg-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
   var SHRINK = '<svg class="svg-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>';
+  /* The dark backdrop is a real element: clicking it closes full screen, and
+     it is removed whenever its chart is gone or hidden (chart removed, Clear
+     All, another page opened) — before, a leftover backdrop stayed over the
+     page and blocked every click, which looked like a hang. */
+  var backdrop = document.createElement('div'); backdrop.id = 'fullBackdrop';
+  backdrop.title = 'Click to close full screen (Esc)';
+  document.body.appendChild(backdrop);
   function exitFull(){
-    var f = document.querySelector('.cc.cc-full'); if (!f) return false;
-    f.classList.remove('cc-full'); document.body.classList.remove('has-full');
+    var f = document.querySelector('.cc.cc-full');
+    var had = document.body.classList.contains('has-full');
+    document.body.classList.remove('has-full');
+    if (!f) return had;
+    f.classList.remove('cc-full');
     var b = f.querySelector('.ui-full'); if (b) { b.innerHTML = EXPAND; b.title = 'Full screen'; }
     return true;
   }
+  backdrop.addEventListener('click', exitFull);
+  function fullWatch(){
+    if (!document.body.classList.contains('has-full')) return;
+    var f = document.querySelector('.cc.cc-full');
+    if (!f || !f.isConnected || f.getClientRects().length === 0) exitFull();
+  }
+  setInterval(fullWatch, 400);
+  document.addEventListener('click', function(e){
+    if (e.target && e.target.closest && e.target.closest('#sb .ni, .mb-tab')) exitFull();
+  }, true);
   function addFullBtn(cca){
     if (!cca || cca.querySelector('.ui-full')) return;
     var card = cca.closest('.cc'); if (!card || !card.querySelector('canvas')) return;
@@ -4259,7 +4342,7 @@ document.addEventListener('mouseup',()=>{
     var pending = false;
     new MutationObserver(function(){
       if (pending) return; pending = true;
-      requestAnimationFrame(function(){ pending = false; scanCards(mainEl); scanPens(mainEl); iconize(mainEl); fitKpis(mainEl); });
+      requestAnimationFrame(function(){ pending = false; scanCards(mainEl); scanPens(mainEl); iconize(mainEl); fitKpis(mainEl); fullWatch(); });
     }).observe(mainEl, {childList: true, subtree: true});
   }
   scanCards(); scanPens(); iconize(); fitKpis();
