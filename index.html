@@ -1519,7 +1519,8 @@ if(module.exports&&typeof module.exports==='object')window.ChartDataLabels=modul
   <div id="idcHint" style="font-size:9px;color:var(--faint);line-height:1.6;padding:2px 0 6px 2px"></div>
   <div class="dr-sec">Chart Title</div>
   <div class="dr-row"><label>Title</label><input type="text" class="dr-num" style="width:150px" id="drTitle" placeholder="Chart title…" oninput="applyTitle()"></div>
-  <button class="btn" style="width:100%;margin:2px 0 4px" onclick="resetTitle()">↺ Auto title</button>
+  <div class="dr-row"><label>Subtitle</label><input type="text" class="dr-num" style="width:150px" id="drSub" placeholder="Line under the title…" oninput="applySubtitle()"></div>
+  <button class="btn" style="width:100%;margin:2px 0 4px" onclick="resetTitle()">↺ Auto title &amp; subtitle</button>
   <div style="font-size:9px;color:var(--faint);padding:0 0 4px 2px">" | " splits lines. Double-click the title or a legend entry on the chart to edit it there.</div>
   <div class="dr-sec">Axis Labels</div>
   <div class="dr-row"><label>X Label</label><input type="text" class="dr-num" style="width:150px" id="drX" placeholder="X axis…" oninput="applyLabels()"></div>
@@ -1609,6 +1610,8 @@ if(module.exports&&typeof module.exports==='object')window.ChartDataLabels=modul
       <div class="dr-row"><label>Axis</label><select class="dr-sel" id="annMAxis"></select></div>
       <div class="dr-row"><label>Label</label><input class="bs" id="annMLabel" placeholder="e.g. Fault trip"></div>
       <div class="dr-row"><label>Color</label><input type="color" class="dr-col" id="annMColor" value="#0f52ba"></div>
+      <div class="dr-row"><label>Line style</label><select class="dr-sel" id="annMDash"><option value="solid" selected>─── Solid</option><option value="dashed">╌╌╌ Dashed</option><option value="dotted">··· Dotted</option><option value="dashdot">╌·╌ Dash·Dot</option></select></div>
+      <div class="dr-row"><label>Line width</label><input type="number" class="dr-num" id="annMW" min="0.5" max="8" step="0.5" value="1"></div>
       <div style="display:flex;gap:8px;margin-top:8px">
         <button class="btn" style="flex:1" onclick="annPickPoint()">🖱 Pick point on chart</button>
         <button class="btn pri" style="flex:1" onclick="annAddMarker()">+ Add Marker</button>
@@ -1620,6 +1623,8 @@ if(module.exports&&typeof module.exports==='object')window.ChartDataLabels=modul
       <div class="dr-row"><label>Axis</label><select class="dr-sel" id="annTAxis"></select></div>
       <div class="dr-row"><label>Label</label><input class="bs" id="annTLabel" placeholder="e.g. Max limit"></div>
       <div class="dr-row"><label>Color</label><input type="color" class="dr-col" id="annTColor" value="#dc2626"></div>
+      <div class="dr-row"><label>Line style</label><select class="dr-sel" id="annTDash"><option value="solid">─── Solid</option><option value="dashed" selected>╌╌╌ Dashed</option><option value="dotted">··· Dotted</option><option value="dashdot">╌·╌ Dash·Dot</option></select></div>
+      <div class="dr-row"><label>Line width</label><input type="number" class="dr-num" id="annTW" min="0.5" max="8" step="0.5" value="1.5"></div>
       <button class="btn pri" style="width:100%;margin-top:8px" onclick="annAddThreshold()">+ Add Threshold Line</button>
     </div>
 
@@ -1628,6 +1633,8 @@ if(module.exports&&typeof module.exports==='object')window.ChartDataLabels=modul
       <div class="dr-row"><label>To (HH:MM:SS)</label><input class="bs" id="annRTo" placeholder="08:10:00"></div>
       <div class="dr-row"><label>Label</label><input class="bs" id="annRLabel" placeholder="e.g. Discharge window"></div>
       <div class="dr-row"><label>Color</label><input type="color" class="dr-col" id="annRColor" value="#d97706"></div>
+      <div class="dr-row"><label>Line style</label><select class="dr-sel" id="annRDash"><option value="solid" selected>─── Solid</option><option value="dashed">╌╌╌ Dashed</option><option value="dotted">··· Dotted</option><option value="dashdot">╌·╌ Dash·Dot</option></select></div>
+      <div class="dr-row"><label>Line width</label><input type="number" class="dr-num" id="annRW" min="0.5" max="8" step="0.5" value="1"></div>
       <button class="btn pri" style="width:100%;margin-top:8px" onclick="annAddRegion()">+ Add Region</button>
     </div>
 
@@ -1676,6 +1683,29 @@ const PAL=['#e63946','#f4a261','#2a9d8f','#457b9d','#8338ec',
 
 /* ── PLUGIN REGISTRATION ── */
 Chart.register(ChartZoom, ChartAnnotation, ChartDataLabels);
+
+function legendLines(c){
+  const lb=c?.config?.options?.plugins?.legend?.labels; if(!lb) return;
+  if(c.config.type==='line'){
+    lb.usePointStyle=true; lb.pointStyle='line';
+    lb.pointStyleWidth=lb.boxWidth||24; lb.boxHeight=8;
+    lb.generateLabels=legendLineLabels;
+  } else if(lb.pointStyle==='line'){
+    lb.usePointStyle=false; delete lb.pointStyle; delete lb.pointStyleWidth; delete lb.generateLabels;
+  }
+}
+/* the line sample copies the series' own dash, width and colour */
+function legendLineLabels(chart){
+  const items=Chart.defaults.plugins.legend.labels.generateLabels(chart);
+  items.forEach(it=>{
+    const ds=chart.data.datasets[it.datasetIndex]; if(!ds) return;
+    it.pointStyle='line'; it.lineDash=ds.borderDash||[];
+    it.lineWidth=ds.borderWidth||1.5;
+    if(typeof ds.borderColor==='string') it.strokeStyle=ds.borderColor;
+  });
+  return items;
+}
+Chart.register({id:'legendLineDash', beforeInit:legendLines});
 
 /* The leader line joining a marker label to its anchor point is drawn by the
    annotation plugin's own solid `callout` (configured in annAddMarker).
@@ -2303,7 +2333,7 @@ function mkChart(id, datasets, opts={}) {
     }
   });
   CH[id] = c;
-  c.$autoTitle = opts.chartTitle || null;   /* for "↺ Auto" in the drawer */
+  c.$autoTitle = opts.chartTitle || opts.title || null;   /* for "↺ Auto" in the drawer */
   const sel = document.getElementById('drChart');
   if (![...sel.options].some(o=>o.value===id)) sel.add(new Option(opts.title || id, id));
   ensureAnnBtn(id);
@@ -2582,7 +2612,7 @@ function applyCombinedTitle(){
       return;
     }
     const st = c.options.plugins?.subtitle;
-    if (!st) return;
+    if (!st || c.$subEdited) return;
     st.display = lines.length > 0;
     st.text = lines;
     c.update();
@@ -3221,6 +3251,7 @@ function loadSeries(id){
   /* Reflect this chart's own title and axis labels, so the drawer always
      shows the settings of the chart it was opened from */
   document.getElementById('drTitle').value=chartTitleText(c);
+  document.getElementById('drSub').value=chartSubText(c);
   const lblOf=t=>(t&&t.display!==false&&t.text)?t.text:'';
   document.getElementById('drX').value =lblOf(c.options.scales?.x?.title);
   document.getElementById('drY').value =lblOf(c.options.scales?.y?.title);
@@ -3291,6 +3322,10 @@ function loadSeries(id){
         </select></div>
       </div>`;
     cont.appendChild(div);
+    const setSel=(k,v)=>{const s=div.querySelector(`select[onchange*="'${k}'"]`);
+      if(s&&v!=null&&[...s.options].some(o=>o.value===String(v))) s.value=String(v);};
+    setSel('dash',dashKey(ds.borderDash)); setSel('pts',ds.pointRadius||0);
+    setSel('pstyle',ds.pointStyle||'circle'); setSel('fill',ds.fill?ds.fill:'false'); setSel('vis',ds.hidden?'0':'1');
   });
 }
 
@@ -3319,7 +3354,7 @@ function udS(i,t,v){
     const s=head?.querySelector('.sc-swatch'); if(s) s.style.background=v;
   }
   else if(t==='w') ds.borderWidth=+v;
-  else if(t==='dash') ds.borderDash=v==='solid'?[]:v==='dashed'?[8,4]:v==='dotted'?[2,4]:[8,4,2,4];
+  else if(t==='dash') ds.borderDash=dashOf(v);
   else if(t==='tension') ds.tension=+v;
   else if(t==='pts') ds.pointRadius=+v;
   else if(t==='pstyle') ds.pointStyle=v;
@@ -3406,6 +3441,7 @@ function applyType(v){
   /* Line swatch for lines, real box for bars */
   const lb=c.options.plugins?.legend?.labels;
   if(lb) lb.boxHeight = (v==='line') ? 0 : undefined;
+  legendLines(c);
   c.update();
 }
 /* ------------------------------------------------------------
@@ -3496,6 +3532,14 @@ document.addEventListener('dblclick',e=>{
 
   /* The band above the plot → edit the chart title, unless a marker
      label is parked there, which stays draggable instead. */
+  const sb=subBox(c);
+  if(sb && pos.y>=sb.top-2 && pos.y<=sb.bottom+2 && !annLabelAt(c,e)){
+    e.preventDefault();
+    inlineEdit(c,{left:c.chartArea.left,top:sb.top-3,
+                  width:c.chartArea.right-c.chartArea.left,height:Math.max(22,sb.bottom-sb.top+6)},
+      chartSubText(c), v=>{ setChartSub(c,v); if(ACT===cvs.id) document.getElementById('drSub').value=chartSubText(c); });
+    return;
+  }
   if(pos.y < c.chartArea.top && !annLabelAt(c,e)){
     e.preventDefault();
     inlineEdit(c,{left:c.chartArea.left,top:4,
@@ -3503,6 +3547,40 @@ document.addEventListener('dblclick',e=>{
       chartTitleText(c), v=>{ c.$titleEdited=true; setChartTitle(c,v); });
   }
 });
+
+/* Subtitle (the BP ID / Cycle / Dock / Date line). Same rules as the title:
+   " | " splits lines, empty hides it, and once edited it is kept even when
+   the vehicle name changes. */
+function chartSubText(c){
+  const t=c.options.plugins?.subtitle;
+  if(!t||t.display===false||!t.text) return '';
+  return Array.isArray(t.text) ? t.text.join(' | ') : String(t.text);
+}
+function setChartSub(c,text){
+  const t=(text||'').trim();
+  if(!c.options.plugins.subtitle) c.options.plugins.subtitle={};
+  const S=c.options.plugins.subtitle;
+  c.$subEdited=true;
+  if(!t){ S.display=false; S.text=''; }
+  else {
+    S.display=true;
+    S.text = t.includes('|') ? t.split('|').map(s=>s.trim()).filter(Boolean) : t;
+    if(!S.color) S.color='#64748b';
+    if(!S.font) S.font={size:9,family:"'JetBrains Mono',ui-monospace,Consolas,monospace"};
+    if(!S.padding) S.padding={top:0,bottom:8};
+  }
+  c.update();
+}
+/* the subtitle's drawn box (Chart.js keeps it among the layout boxes) */
+function subBox(c){
+  const tb=c.titleBlock; if(!tb||!c.boxes) return null;
+  const b=c.boxes.find(x=>x!==tb && x.constructor===tb.constructor);
+  return (b && b.height>0) ? b : null;
+}
+function applySubtitle(){
+  const c=CH[ACT]; if(!c) return;
+  setChartSub(c,document.getElementById('drSub').value);
+}
 
 function applyTitle(){
   const c=CH[ACT]; if(!c) return;
@@ -3518,6 +3596,13 @@ function resetTitle(){
   const t = (ACT==='dc4') ? combinedTitle() : c.$autoTitle;
   setChartTitle(c, Array.isArray(t) ? t.join(' | ') : (t||''));
   document.getElementById('drTitle').value=chartTitleText(c);
+  const st=c.options.plugins?.subtitle;
+  if(st){
+    c.$subEdited=false;
+    const lines=(ACT==='dc4')?[]:identityLines();
+    st.display=lines.length>0; st.text=lines; c.update();
+  }
+  document.getElementById('drSub').value=chartSubText(c);
 }
 
 /* ------------------------------------------------------------
@@ -3782,6 +3867,18 @@ function annTab(name){
     document.getElementById(`annTabBtn-${t}`).className='btn'+(t===name?' active-sort':'');
   });
 }
+/* line style name <-> dash pattern (same set as the series Line Style) */
+function dashOf(v){ return v==='dashed'?[8,4]:v==='dotted'?[2,4]:v==='dashdot'?[8,4,2,4]:[]; }
+function dashKey(d){
+  if(!d||!d.length) return 'solid';
+  if(d.length>=4) return 'dashdot';
+  return d[0]<=3 ? 'dotted' : 'dashed';
+}
+function annLine(p,dw){
+  const w=parseFloat(document.getElementById('ann'+p+'W')?.value);
+  return {dash:dashOf(document.getElementById('ann'+p+'Dash')?.value), w:(w>0?w:dw)};
+}
+
 function annAddMarker(){
   const c=CH[ANN_ACT];if(!c) return;
   const t=hmsStrToSecs(document.getElementById('annMTime').value);
@@ -3816,7 +3913,7 @@ function annAddMarker(){
     clip:false,xAdjust:0,yAdjust:-30,
     /* One solid leader line. margin:0 suppresses the plugin's extra
        separator stroke along the label edge, borderDash:[] keeps it solid. */
-    callout:{display:true,borderColor:col,borderWidth:1,borderDash:[],
+    callout:{display:true,borderColor:col,borderWidth:annLine('M',1).w,borderDash:annLine('M',1).dash,
              margin:0,side:6,start:'50%',position:'auto'}
   };
   /* Sit above the point, or below it when the point is close to the top,
@@ -3837,7 +3934,7 @@ function annAddThreshold(){
   if(isNaN(v)){alert('Enter a threshold value.');return;}
   annStore(c);
   c.options.plugins.annotation.annotations[`t_${Date.now()}`]={
-    type:'line',yScaleID:axis,yMin:v,yMax:v,borderColor:col,borderWidth:1.5,borderDash:[6,4],
+    type:'line',yScaleID:axis,yMin:v,yMax:v,borderColor:col,borderWidth:annLine('T',1.5).w,borderDash:annLine('T',1.5).dash,
     label:{display:true,content:lbl,color:col,font:{size:9,family:"'JetBrains Mono',ui-monospace,Consolas,monospace"},position:'end'}
   };
   c.update();annRenderList(ANN_ACT);document.getElementById('annTLabel').value='';
@@ -3851,7 +3948,7 @@ function annAddRegion(){
   if(from===null||to===null||from>=to){alert('Enter valid From/To times (From must be before To).');return;}
   annStore(c);
   c.options.plugins.annotation.annotations[`r_${Date.now()}`]={
-    type:'box',xMin:from,xMax:to,backgroundColor:col+'26',borderColor:col,borderWidth:1,
+    type:'box',xMin:from,xMax:to,backgroundColor:col+'26',borderColor:col,borderWidth:annLine('R',1).w,borderDash:annLine('R',1).dash,
     label:{display:true,content:lbl,color:col,font:{size:9,family:"'JetBrains Mono',ui-monospace,Consolas,monospace"},position:'start'}
   };
   c.update();annRenderList(ANN_ACT);document.getElementById('annRLabel').value='';
@@ -4301,15 +4398,48 @@ document.addEventListener('mouseup',()=>{
      uses the app's own inline editor and setChartTitle, exactly as the
      double-click on the title does */
   var PEN = '<svg class="svg-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+  var HDR_EDIT = null;
+  function closeHdrEdit(commit){
+    if (!HDR_EDIT) return;
+    var h = HDR_EDIT; HDR_EDIT = null;
+    document.removeEventListener('mousedown', h.outside, true);
+    if (commit) h.commit();
+    h.box.remove();
+  }
   function editTitle(id){
-    if (typeof CH === 'undefined' || typeof inlineEdit !== 'function') return;
+    if (typeof CH === 'undefined' || typeof setChartTitle !== 'function') return;
     var c = CH[id]; if (!c || !c.chartArea) return;
-    var a = c.chartArea;
-    inlineEdit(c, {left: a.left, top: 4, width: Math.max(220, a.right - a.left), height: 22},
-      chartTitleText(c), function(v){
-        c.$titleEdited = true; setChartTitle(c, v);
-        try { if (typeof ACT !== 'undefined' && ACT === id) $('drTitle').value = chartTitleText(c); } catch(e) {}
-      });
+    closeHdrEdit(true);
+    if (typeof closeInlineEdit === 'function') closeInlineEdit();
+    var wrap = c.canvas.parentElement;
+    if (getComputedStyle(wrap).position === 'static') wrap.style.position = 'relative';
+    var a = c.chartArea, box = document.createElement('div');
+    box.style.cssText = 'position:absolute;z-index:60;left:' + Math.max(4, a.left) + 'px;top:4px;width:' + Math.max(300, Math.min(620, a.right - a.left)) + 'px;'
+      + 'background:#fff;border:1px solid var(--accent);border-radius:10px;padding:10px 12px;box-shadow:0 12px 32px rgba(16,24,40,.22);'
+      + 'display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center;font-size:12px;color:var(--text2)';
+    box.innerHTML = '<label>Title</label><input class="bs" data-k="t"><label>Subtitle</label><input class="bs" data-k="s">'
+      + '<div style="grid-column:1/-1;display:flex;align-items:center;gap:6px;margin-top:2px">'
+      + '<span style="font-size:10.5px;color:var(--faint);flex:1">" | " starts a new line · empty = hide · Enter saves · Esc cancels</span>'
+      + '<button type="button" class="btn" data-a="x">Cancel</button><button type="button" class="btn pri" data-a="ok">Save</button></div>';
+    wrap.appendChild(box);
+    var it = box.querySelector('[data-k="t"]'), is = box.querySelector('[data-k="s"]');
+    it.value = chartTitleText(c); is.value = chartSubText(c);
+    var t0 = it.value, s0 = is.value;
+    HDR_EDIT = {box: box, commit: function(){
+      if (it.value !== t0) { c.$titleEdited = true; setChartTitle(c, it.value); }
+      if (is.value !== s0) setChartSub(c, is.value);
+      try { if (typeof ACT !== 'undefined' && ACT === id) { $('drTitle').value = chartTitleText(c); $('drSub').value = chartSubText(c); } } catch(e) {}
+    }, outside: function(e){ if (!box.contains(e.target)) closeHdrEdit(true); }};
+    setTimeout(function(){ if (HDR_EDIT && HDR_EDIT.box === box) document.addEventListener('mousedown', HDR_EDIT.outside, true); }, 0);
+    box.addEventListener('keydown', function(e){
+      e.stopPropagation();
+      if (e.key === 'Enter') { e.preventDefault(); closeHdrEdit(true); }
+      else if (e.key === 'Escape') { e.preventDefault(); closeHdrEdit(false); }
+    });
+    box.addEventListener('mousedown', function(e){ e.stopPropagation(); });
+    box.querySelector('[data-a="ok"]').onclick = function(){ closeHdrEdit(true); };
+    box.querySelector('[data-a="x"]').onclick = function(){ closeHdrEdit(false); };
+    it.focus(); it.select();
   }
   window.uiEditTitle = editTitle;
   function addPenBtn(cca){
@@ -4317,13 +4447,13 @@ document.addEventListener('mouseup',()=>{
     var card = cca.closest('.cc'), cvs = card && card.querySelector('canvas');
     if (!cvs || !cvs.id) return;
     var b = document.createElement('button');
-    b.type = 'button'; b.className = 'ccb ui-pen'; b.title = 'Edit chart title  (" | " starts a new line)'; b.innerHTML = PEN;
+    b.type = 'button'; b.className = 'ccb ui-pen'; b.title = 'Edit the chart title and subtitle'; b.innerHTML = PEN;
     b.addEventListener('click', function(){ editTitle(cvs.id); });
     var full = cca.querySelector('.ui-full');
     cca.insertBefore(b, full ? full.nextSibling : cca.firstChild);
     var cct = card.querySelector('.cct');
     if (cct && !cct.dataset.pen) {
-      cct.dataset.pen = '1'; cct.title = 'Double-click to edit the chart title'; cct.style.cursor = 'text';
+      cct.dataset.pen = '1'; cct.title = 'Double-click to edit the title and subtitle'; cct.style.cursor = 'text';
       cct.addEventListener('dblclick', function(){ editTitle(cvs.id); });
     }
   }
