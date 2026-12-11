@@ -819,6 +819,15 @@ body.sb-collapsed .ni .badge{position:absolute;top:3px;right:6px;font-size:9px;p
 .kpi-val{font-family:var(--mono);font-size:21px;font-weight:600;color:var(--text);line-height:1.15;letter-spacing:-.3px;overflow-wrap:anywhere}
 .kpi.long .kpi-val{font-size:14px;line-height:1.35;font-family:var(--ui);font-weight:600}
 .kpi-sub{font-size:11.5px;color:var(--muted);margin-top:5px}
+/* Overview: every KPI card in one row (equal widths); wraps again only on narrow screens */
+@media(min-width:1100px){
+  #kpiGrid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+  #kpiGrid .kpi{padding:12px 12px 11px}
+  #kpiGrid .kpi-lbl{font-size:10.5px;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #kpiGrid .kpi-val{font-size:clamp(14px,1vw,21px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #kpiGrid .kpi.long .kpi-val{font-size:clamp(11.5px,.8vw,14px);white-space:normal;overflow-wrap:normal;word-break:normal}
+  #kpiGrid .kpi-sub{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
 
 /* SECTION HEADER */
 .sh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:2px}
@@ -955,6 +964,48 @@ body.has-full #drawer{z-index:4100}            /* Settings opens on top of a ful
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:#d0d5dd;border-radius:8px;border:2px solid transparent;background-clip:padding-box}
 ::-webkit-scrollbar-thumb:hover{background:#98a2b3;background-clip:padding-box;border:2px solid transparent}
+
+/* ---------- GPS map: mode selector + fault balloons ---------- */
+.map-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.map-modes{display:flex;flex-wrap:wrap;gap:6px}
+.map-modes label{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid #cbd5e1;border-radius:999px;background:#fff;cursor:pointer;font-size:13px;font-weight:600;color:#334155}
+.map-modes label:hover{border-color:#3b82f6}
+.map-modes label.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.map-modes label input{accent-color:#fff;margin:0}
+.map-modes small{font-weight:500;opacity:.75;font-size:11px}
+.map-modes .mm-none{font-size:12px;color:#64748b}
+.map-leg{font-size:12px;color:#64748b;display:flex;align-items:center;gap:6px}
+.fbal{width:28px;height:28px;border-radius:50% 50% 50% 0;background:#dc2626;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.4);display:grid;place-items:center}
+.fbal.w{background:#d97706} .fbal.r{background:#64748b}
+.fbal span{transform:rotate(45deg);color:#fff;font:700 11px/1 system-ui,sans-serif}
+.fbal-mini{display:inline-block;width:12px;height:12px;border-radius:50% 50% 50% 0;background:#dc2626;transform:rotate(-45deg)}
+#bmsMap{height:600px!important;min-height:600px;flex:0 0 600px}
+#mapKpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 10px}
+#mapKpi:empty{display:none}
+#mapKpi .kpi{padding:8px 14px;min-height:0;min-width:0}
+#mapKpi .kpi-lbl{margin:0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mapKpi .kpi-val{font-size:20px;line-height:1.2;white-space:nowrap}
+@media(max-width:800px){#mapKpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.map-bar .map-leg{margin-left:auto}
+.map-fs-acts{display:none;gap:8px}
+#mapFS.map-full{position:fixed;inset:0;z-index:4500;background:var(--bg,#f1f5f9);padding:12px 14px;display:flex;flex-direction:column}
+#mapFS.map-full .map-fs-acts{display:flex}
+#mapFS.map-full #mapCC{flex:1 1 auto;min-height:0;display:flex}
+#mapFS.map-full #bmsMap{height:auto!important;min-height:0;flex:1 1 auto}
+body.map-full-on{overflow:hidden}
+.leaflet-control.map-fs-ctl a{font-size:16px;font-weight:700;cursor:pointer}
+.leaflet-tooltip.ftip,.leaflet-popup-content .fcard{font:12px/1.45 system-ui,'Segoe UI',sans-serif;color:#1e293b}
+.leaflet-tooltip.ftip{width:max-content;min-width:260px;max-width:420px;white-space:normal;padding:10px 12px;border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.25)}
+.leaflet-popup-content .fcard{min-width:260px;max-width:400px}
+.fcard .fh{font-weight:700;font-size:13px;color:#b91c1c;margin-bottom:6px;white-space:nowrap}
+.fcard .fe{border-top:1px solid #e2e8f0;padding-top:6px;margin-top:6px}
+.fcard .fe:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.fcard .fm{white-space:nowrap;color:#475569} .fcard .fm b{color:#0f172a}
+.fcard .fr{display:flex;justify-content:space-between;gap:14px;padding:1px 0 1px 10px}
+.fcard .fr span:first-child{white-space:nowrap}
+.fcard .ft{font-size:10.5px;font-weight:700;padding:0 6px;border-radius:999px;white-space:nowrap;align-self:center}
+.fcard .ft-c{background:#fee2e2;color:#b91c1c} .fcard .ft-w{background:#fef3c7;color:#b45309} .fcard .ft-r{background:#f1f5f9;color:#475569}
+.fcard .fmore{margin-top:6px;color:#64748b;font-style:italic}
 
 /* ---------- start screen: mode choice + multi-BP slots ---------- */
 .up-box{max-width:620px}
@@ -1395,9 +1446,14 @@ if(module.exports&&typeof module.exports==='object')window.ChartDataLabels=modul
 
       <!-- MAP -->
       <div class="view" id="v-map">
-        <div class="sh"><h2>GPS Track</h2><div class="acts"><button class="btn" onclick="fitMap()">🎯 Fit to Track</button></div></div>
-        <div class="cc" style="padding:10px"><div id="bmsMap" style="height:650px;border-radius:8px"></div></div>
+        <div class="sh"><h2>GPS Track</h2><div class="acts"><button class="btn" onclick="fitMap()">🎯 Fit to Track</button><button class="btn" id="mapFsBtn" onclick="toggleMapFull()" title="Full screen map (Esc to exit)">⛶ Full screen</button></div></div>
+        <div id="mapFS">
+        <div class="map-bar"><div class="map-modes" id="mapModes" role="radiogroup" aria-label="Operating mode"></div>
+          <div class="map-leg"><span class="fbal-mini"></span> fault balloon = where a fault started · hover for the fault, click to pin</div>
+          <div class="map-fs-acts"><button class="btn" onclick="fitMap()">🎯 Fit to Track</button><button class="btn" onclick="toggleMapFull(false)" title="Back to normal screen (Esc)">🗗 Normal screen</button></div></div>
         <div class="kpi-grid" id="mapKpi"></div>
+        <div class="cc" id="mapCC" style="padding:10px"><div id="bmsMap" style="height:650px;border-radius:8px"></div></div>
+        </div>
       </div>
 
       <!-- CHART BUILDER -->
@@ -2481,7 +2537,7 @@ function buildKPIs() {
   const s4=ns('Distance Travelled (CAN)(Kms)'), s5=ns('BP Others.Pack Voltage(Volt)');
   const s6=ns('Amphere Hour(Ahr)'), s7=ns('Kilowatt Hour(kWHr)');
   const cyc = ROWS[0]?.['Cycle Number(No)'] || '—';
-  const state = [...new Set(ROWS.map(r=>r['State(No)']).filter(Boolean))].join('/') || '—';
+  const state = [...new Set(ROWS.map(r=>r['State(No)']).filter(Boolean))].join(' / ') || '—';
   const ctMax = ROWS.reduce((acc,r)=>{ const v=ctToSecs(r['Cycle Time']); return v>acc?v:acc; }, 0);
 
   document.getElementById('kpiGrid').innerHTML = [
@@ -3027,36 +3083,137 @@ function filterStats(q) { applyStatsSort(); }
 /* ============================================================
    GPS MAP
 ============================================================ */
+/* Mode = the log's State(No) column (Discharge, DD, DK, … whatever the file has).
+   Fault balloons = rows where a FAULTn.m channel turns on (0 -> >0), placed at
+   that row's GPS fix (or the last fix before it); faults at the same spot share
+   one balloon. */
+let MAP_MODE='all', MAP_CACHE=null;
+const mapEsc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function buildMap() {
   const latC=H.find(h=>/^lat(itude)?$/i.test(h.trim())),lonC=H.find(h=>/^lon(gitude)?$|^lng$/i.test(h.trim()));
   const mapEl=document.getElementById('bmsMap');
-  if(!latC||!lonC){mapEl.innerHTML='<div class="empty"><div class="ei">🗺</div><p>Lat/Lon columns not found</p></div>';return;}
-  const pts=ROWS.map(r=>({lat:parseFloat(r[latC]),lon:parseFloat(r[lonC]),soc:gn(r,'SOC(%)')}))
-    .filter(p=>!isNaN(p.lat)&&!isNaN(p.lon)&&p.lat!==0&&p.lon!==0);
-  if(pts.length<2){mapEl.innerHTML='<div class="empty"><div class="ei">📍</div><p>Insufficient GPS data</p></div>';return;}
-  MAP_PTS = pts.map(p=>[p.lat,p.lon]);
-  setTimeout(()=>{
-    if(leafMap){leafMap.remove();leafMap=null;}
-    leafMap=L.map('bmsMap');
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(leafMap);
-    /* Start→end colour ramp. Segments are grouped into at most 256 colour
-       steps, one polyline each, instead of one map layer per segment (100k+
-       layers on a long log made the map crawl). Short tracks keep one exact
-       colour per segment, as before. */
-    {
-      const nSeg=pts.length-1, bands=Math.min(256,nSeg), groups=Array.from({length:bands},()=>[]);
-      for(let i=0;i<nSeg;i++){ const b=bands===nSeg?i:Math.min(bands-1,Math.floor(i/nSeg*bands)); groups[b].push([[pts[i].lat,pts[i].lon],[pts[i+1].lat,pts[i+1].lon]]); }
-      groups.forEach((g,b)=>{ if(!g.length) return; const t=bands===nSeg?b/nSeg:(b+0.5)/bands;
-        L.polyline(g,{color:`rgb(${Math.round(220*t)},${Math.round(180*(1-t))},30)`,weight:3,opacity:.85}).addTo(leafMap); });
-    }
-    L.marker([pts[0].lat,pts[0].lon]).addTo(leafMap).bindTooltip(`Start SOC: ${pts[0].soc?.toFixed(1)||'?'}%`);
-    L.marker([pts[pts.length-1].lat,pts[pts.length-1].lon]).addTo(leafMap).bindTooltip(`End SOC: ${pts[pts.length-1].soc?.toFixed(1)||'?'}%`);
-    leafMap.invalidateSize();
-    leafMap.fitBounds(MAP_PTS);
-    document.getElementById('mapKpi').innerHTML=`<div class="kpi grn"><div class="kpi-lbl">GPS Pts</div><div class="kpi-val">${pts.length.toLocaleString()}</div></div><div class="kpi grn"><div class="kpi-lbl">Start SOC</div><div class="kpi-val">${pts[0].soc?.toFixed(1)||'?'}%</div></div><div class="kpi red"><div class="kpi-lbl">End SOC</div><div class="kpi-val">${pts[pts.length-1].soc?.toFixed(1)||'?'}%</div></div>`;
-  },150);
+  if(!latC||!lonC){document.getElementById('mapModes').innerHTML='';mapEl.innerHTML='<div class="empty"><div class="ei">🗺</div><p>Lat/Lon columns not found</p></div>';return;}
+  const stC=H.find(h=>h==='State(No)')||H.find(h=>/^state\b/i.test(h.trim()));
+  const dtC=H.find(h=>h==='Date&Time'||h==='Date-Time');
+  const modeOf=i=>stC?String(ROWS[i][stC]??'').trim():'';
+  const pts=[], gps=new Array(ROWS.length); let last=null;
+  for(let i=0;i<ROWS.length;i++){
+    const r=ROWS[i], la=parseFloat(r[latC]), lo=parseFloat(r[lonC]);
+    if(!isNaN(la)&&!isNaN(lo)&&la!==0&&lo!==0){ last=[la,lo]; pts.push({i,lat:la,lon:lo,soc:gn(r,'SOC(%)'),m:modeOf(i)}); }
+    gps[i]=last;
+  }
+  if(pts.length) for(let i=0;i<ROWS.length&&!gps[i];i++) gps[i]=[pts[0].lat,pts[0].lon];
+  /* fault onsets: row -> [fault columns that switched on in that row] */
+  const onsets=new Map();
+  H.filter(h=>/^FAULT\d+\.\d+/i.test(h)).forEach(col=>{
+    let prev=0;
+    for(let i=0;i<ROWS.length;i++){ const v=gn(ROWS[i],col); if(v===null) continue;
+      if(v>0&&!(prev>0)){ if(!onsets.has(i)) onsets.set(i,[]); onsets.get(i).push(col); }
+      prev=v; }
+  });
+  const cnt={}; if(stC) for(let i=0;i<ROWS.length;i++){ const m=modeOf(i); if(m) cnt[m]=(cnt[m]||0)+1; }
+  MAP_CACHE={pts,gps,onsets,modeOf,dtC,cnt,stC};
+  if(MAP_MODE!=='all'&&!cnt[MAP_MODE]) MAP_MODE='all';
+  renderMapModes();
+  setTimeout(drawMap,150);
 }
-function fitMap(){if(!leafMap||!MAP_PTS) return;leafMap.invalidateSize();leafMap.fitBounds(MAP_PTS);}
+function renderMapModes(){
+  const c=MAP_CACHE.cnt, keys=Object.keys(c).sort((a,b)=>c[b]-c[a]);
+  document.getElementById('mapModes').innerHTML=keys.length
+    ? ['all',...keys].map(k=>`<label class="${k===MAP_MODE?'on':''}"><input type="radio" name="mapMode" value="${mapEsc(k)}"${k===MAP_MODE?' checked':''} onchange="setMapMode(this.value)">${k==='all'?'All modes':mapEsc(k)} <small>${(k==='all'?ROWS.length:c[k]).toLocaleString()} rows</small></label>`).join('')
+    : '<span class="mm-none">No State column in this log - showing every row</span>';
+}
+function setMapMode(m){ MAP_MODE=m; renderMapModes(); drawMap(); }
+function faultType(col){ const n=parseInt((col.match(/^FAULT(\d+)/i)||[])[1]||0); return n<10?'Critical':n<18?'Warning':'Record'; }
+function drawMap(){
+  if(!MAP_CACHE) return;
+  const {pts,gps,onsets,modeOf,dtC}=MAP_CACHE, mapEl=document.getElementById('bmsMap');
+  const ok=p=>MAP_MODE==='all'||p.m===MAP_MODE, fp=pts.filter(ok);
+  if(leafMap){leafMap.remove();leafMap=null;}
+  if(fp.length<2){ MAP_PTS=null; mapEl.innerHTML=`<div class="empty"><div class="ei">📍</div><p>${pts.length<2?'Insufficient GPS data':'Not enough GPS points in mode '+mapEsc(MAP_MODE)}</p></div>`; document.getElementById('mapKpi').innerHTML=''; return; }
+  mapEl.innerHTML='';
+  MAP_PTS=fp.map(p=>[p.lat,p.lon]);
+  leafMap=L.map('bmsMap',{zoomSnap:0.25});
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(leafMap);
+  addMapFsControl();
+  /* Start→end colour ramp, grouped into at most 256 colour steps (one polyline each).
+     Only segments whose two ends are both in the selected mode are drawn. */
+  {
+    const segs=[]; for(let k=1;k<pts.length;k++) if(ok(pts[k-1])&&ok(pts[k])) segs.push([[pts[k-1].lat,pts[k-1].lon],[pts[k].lat,pts[k].lon]]);
+    const nSeg=segs.length, bands=Math.min(256,nSeg), groups=Array.from({length:bands},()=>[]);
+    for(let i=0;i<nSeg;i++){ const b=bands===nSeg?i:Math.min(bands-1,Math.floor(i/nSeg*bands)); groups[b].push(segs[i]); }
+    groups.forEach((g,b)=>{ if(!g.length) return; const t=bands===nSeg?b/Math.max(1,nSeg):(b+0.5)/bands;
+      L.polyline(g,{color:`rgb(${Math.round(220*t)},${Math.round(180*(1-t))},30)`,weight:3,opacity:.85}).addTo(leafMap); });
+  }
+  const s0=fp[0], s1=fp[fp.length-1];
+  L.marker([s0.lat,s0.lon]).addTo(leafMap).bindTooltip(`Start SOC: ${s0.soc?.toFixed(1)||'?'}%`);
+  L.marker([s1.lat,s1.lon]).addTo(leafMap).bindTooltip(`End SOC: ${s1.soc?.toFixed(1)||'?'}%`);
+  /* fault balloons */
+  const when=i=>dtC&&ROWS[i][dtC]!=null?fmtDT(ROWS[i][dtC]):(XT[i]!=null?secsToHMS(XT[i]):'row '+(i+1));
+  const spots=new Map(); let nEv=0;
+  onsets.forEach((cols,i)=>{
+    if(MAP_MODE!=='all'&&modeOf(i)!==MAP_MODE) return;
+    const g=gps[i]; if(!g) return;
+    const k=g[0].toFixed(4)+','+g[1].toFixed(4);
+    if(!spots.has(k)) spots.set(k,{g,ev:[]}); spots.get(k).ev.push({i,cols}); nEv+=cols.length;
+  });
+  spots.forEach(s=>{
+    const n=s.ev.reduce((a,e)=>a+e.cols.length,0), all=s.ev.flatMap(e=>e.cols.map(faultType));
+    const cls=all.includes('Critical')?'':all.includes('Warning')?' w':' r';
+    const html=`<div class="fcard"><div class="fh">⚠ ${n} fault${n>1?'s':''} started here</div>`+s.ev.slice(0,8).map(e=>{const soc=gn(ROWS[e.i],'SOC(%)');
+        return `<div class="fe"><div class="fm"><b>${mapEsc(when(e.i))}</b>${modeOf(e.i)?' · '+mapEsc(modeOf(e.i)):''}${soc!=null?' · SOC '+soc.toFixed(1)+'%':''}</div>`
+          +e.cols.map(c=>{const t=faultType(c);return `<div class="fr"><span>• ${mapEsc(c.replace(/^FAULT\d+\.\d+-/i,''))}</span><span class="ft ft-${t[0].toLowerCase()}">${t}</span></div>`;}).join('')+'</div>';}).join('')
+      +(s.ev.length>8?`<div class="fmore">+ ${s.ev.length-8} more time(s) at this spot</div>`:'')+'</div>';
+    L.marker(s.g,{icon:L.divIcon({className:'',html:`<div class="fbal${cls}"><span>${n>99?'99+':n}</span></div>`,iconSize:[28,28],iconAnchor:[14,32]}),zIndexOffset:1000})
+      .addTo(leafMap).bindTooltip(html,{direction:'top',offset:[0,-30],className:'ftip',opacity:1}).bindPopup(html,{maxWidth:400});
+  });
+  leafMap.invalidateSize();
+  leafMap.fitBounds(MAP_PTS,{padding:[40,40]});
+  document.getElementById('mapKpi').innerHTML=`<div class="kpi grn"><div class="kpi-lbl">GPS Pts${MAP_MODE==='all'?'':' ('+mapEsc(MAP_MODE)+')'}</div><div class="kpi-val">${fp.length.toLocaleString()}</div></div><div class="kpi grn"><div class="kpi-lbl">Start SOC</div><div class="kpi-val">${s0.soc?.toFixed(1)||'?'}%</div></div><div class="kpi red"><div class="kpi-lbl">End SOC</div><div class="kpi-val">${s1.soc?.toFixed(1)||'?'}%</div></div><div class="kpi red"><div class="kpi-lbl">Faults on map</div><div class="kpi-val">${nEv.toLocaleString()}</div></div>`;
+}
+function fitMap(){if(!leafMap||!MAP_PTS) return;leafMap.invalidateSize();leafMap.fitBounds(MAP_PTS,{padding:[40,40]});}
+/* full screen <-> normal screen (header button, map corner button, Esc) */
+/* real screen full screen (like F11) via the browser Fullscreen API; the CSS class lays the map out to fill it.
+   If the browser refuses (old browser / blocked), the CSS class alone fills the browser window. */
+function setMapFullUI(on){
+  const fs=document.getElementById('mapFS'); if(!fs) return;
+  fs.classList.toggle('map-full',on); document.body.classList.toggle('map-full-on',on);
+  const b=document.getElementById('mapFsBtn'); if(b) b.innerHTML=on?'🗗 Normal screen':'⛶ Full screen';
+  document.querySelectorAll('.map-fs-ctl a').forEach(a=>{a.textContent=on?'🗗':'⛶';a.title=on?'Normal screen (Esc)':'Full screen (like F11)';});
+  setTimeout(fitMap,80);
+}
+function toggleMapFull(on){
+  const fs=document.getElementById('mapFS'); if(!fs) return;
+  on = on===undefined ? !fs.classList.contains('map-full') : !!on;
+  const fsEl=document.fullscreenElement||document.webkitFullscreenElement;
+  if(on){
+    const req=fs.requestFullscreen||fs.webkitRequestFullscreen;
+    setMapFullUI(true);
+    if(req&&!fsEl){ try{ const p=req.call(fs); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }
+  } else {
+    const ex=document.exitFullscreen||document.webkitExitFullscreen;
+    if(fsEl&&ex){ try{ const p=ex.call(document); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }
+    setMapFullUI(false);
+  }
+}
+/* browser left full screen by itself (Esc / F11) -> back to normal layout */
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{
+  const fs=document.getElementById('mapFS'), fsEl=document.fullscreenElement||document.webkitFullscreenElement;
+  if(fs&&!fsEl&&fs.classList.contains('map-full')) setMapFullUI(false);
+  else if(fs&&fsEl===fs) setMapFullUI(true);
+}));
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElementById('mapFS')?.classList.contains('map-full')&&!(document.fullscreenElement||document.webkitFullscreenElement)) toggleMapFull(false); });
+function addMapFsControl(){
+  const C=L.Control.extend({options:{position:'topright'},onAdd(){
+    const d=L.DomUtil.create('div','leaflet-bar leaflet-control map-fs-ctl'), on=document.getElementById('mapFS')?.classList.contains('map-full');
+    d.innerHTML=`<a role="button" title="${on?'Normal screen (Esc)':'Full screen'}">${on?'🗗':'⛶'}</a>`;
+    L.DomEvent.disableClickPropagation(d); d.firstChild.onclick=()=>toggleMapFull(); return d; }});
+  new C().addTo(leafMap);
+}
+/* refit whenever the map box changes size (view shown, sidebar toggled, window resized) */
+if(window.ResizeObserver){ let _ro=null, _rw=0, _rh=0; new ResizeObserver(es=>{ const r=es[0].contentRect;
+  if(r.width<50||(Math.abs(r.width-_rw)<2&&Math.abs(r.height-_rh)<2)) return; _rw=r.width; _rh=r.height;
+  clearTimeout(_ro); _ro=setTimeout(fitMap,120); }).observe(document.getElementById('bmsMap')); }
 let _mapResizeT=null;
 window.addEventListener('resize',()=>{
   if(!leafMap||document.getElementById('v-map')?.classList.contains('active')!==true) return;
@@ -3740,7 +3897,7 @@ function show(name){
   document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
   document.getElementById(`v-${name}`)?.classList.add('active');
   document.getElementById(`n-${name}`)?.classList.add('active');
-  if(name==='map'&&leafMap) setTimeout(()=>{leafMap.invalidateSize();if(MAP_PTS) leafMap.fitBounds(MAP_PTS);},100);
+  if(name==='map'&&leafMap) setTimeout(fitMap,100);
   const vEl=document.getElementById(`v-${name}`);
   if(vEl){const first=vEl.querySelector('canvas');if(first&&CH[first.id]){document.getElementById('drChart').value=first.id;loadSeries(first.id);ACT=first.id;}}
 }
