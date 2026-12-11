@@ -3165,11 +3165,29 @@ function drawMap(){
           +e.cols.map(c=>{const t=faultType(c);return `<div class="fr"><span>• ${mapEsc(c.replace(/^FAULT\d+\.\d+-/i,''))}</span><span class="ft ft-${t[0].toLowerCase()}">${t}</span></div>`;}).join('')+'</div>';}).join('')
       +(s.ev.length>8?`<div class="fmore">+ ${s.ev.length-8} more time(s) at this spot</div>`:'')+'</div>';
     L.marker(s.g,{icon:L.divIcon({className:'',html:`<div class="fbal${cls}"><span>${n>99?'99+':n}</span></div>`,iconSize:[28,28],iconAnchor:[14,32]}),zIndexOffset:1000})
-      .addTo(leafMap).bindTooltip(html,{direction:'top',offset:[0,-30],className:'ftip',opacity:1}).bindPopup(html,{maxWidth:400});
+      .addTo(leafMap).bindTooltip(html,{direction:'left',offset:[-18,-16],className:'ftip',opacity:1}).bindPopup(html,{maxWidth:400})
+      .on('tooltipopen',e=>placeFaultTip(e.target,e.tooltip));
   });
   leafMap.invalidateSize();
   leafMap.fitBounds(MAP_PTS,{padding:[40,40]});
   document.getElementById('mapKpi').innerHTML=`<div class="kpi grn"><div class="kpi-lbl">GPS Pts${MAP_MODE==='all'?'':' ('+mapEsc(MAP_MODE)+')'}</div><div class="kpi-val">${fp.length.toLocaleString()}</div></div><div class="kpi grn"><div class="kpi-lbl">Start SOC</div><div class="kpi-val">${s0.soc?.toFixed(1)||'?'}%</div></div><div class="kpi red"><div class="kpi-lbl">End SOC</div><div class="kpi-val">${s1.soc?.toFixed(1)||'?'}%</div></div><div class="kpi red"><div class="kpi-lbl">Faults on map</div><div class="kpi-val">${nEv.toLocaleString()}</div></div>`;
+}
+/* open the fault card on the side of the balloon that has less track (left or right),
+   so the card does not cover the route; near a map edge it opens towards the middle */
+function placeFaultTip(mk,tip){
+  if(!leafMap||!tip) return;
+  const sz=leafMap.getSize(), p=leafMap.latLngToContainerPoint(mk.getLatLng());
+  const W=Math.min(440,sz.x*0.4), H=160;
+  let L=0,R=0; const pts=MAP_PTS||[], step=Math.max(1,Math.floor(pts.length/3000));
+  for(let k=0;k<pts.length;k+=step){
+    const q=leafMap.latLngToContainerPoint(pts[k]);
+    if(Math.abs(q.y-p.y)>H) continue;
+    if(q.x<p.x-14&&q.x>p.x-W) L++; else if(q.x>p.x+14&&q.x<p.x+W) R++;
+  }
+  let dir = L<R ? 'left' : R<L ? 'right' : (p.x>sz.x/2?'left':'right');
+  if(p.x<W*0.75) dir='right'; else if(p.x>sz.x-W*0.75) dir='left';
+  tip.options.direction=dir; tip.options.offset=dir==='left'?[-18,-16]:[18,-16];
+  tip.update();
 }
 function fitMap(){if(!leafMap||!MAP_PTS) return;leafMap.invalidateSize();leafMap.fitBounds(MAP_PTS,{padding:[40,40]});}
 /* full screen <-> normal screen (header button, map corner button, Esc) */
